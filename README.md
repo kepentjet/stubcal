@@ -1,4 +1,7 @@
-# Stubcal
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+  <img src="docs/logo.svg" alt="Stubcal" height="72">
+</picture>
 
 A ticket-to-calendar web app for physical Taiwanese tickets, built on Google Apps Script.
 
