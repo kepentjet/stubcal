@@ -1,7 +1,13 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
-  <img src="docs/logo.svg" alt="Stubcal" height="72">
-</picture>
+<p align="center">
+  <img src="docs/banner.png" alt="Stubcal: add your physical tickets into Google Calendar" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/badges/version.svg" alt="Version: 1.0">
+  <img src="docs/badges/license.svg" alt="License: MIT">
+  <img src="docs/badges/apps-script.svg" alt="Google Apps Script">
+  <img src="docs/badges/gemini.svg" alt="Google Gemini">
+</p>
 
 A ticket-to-calendar web app for physical Taiwanese tickets, built on Google Apps Script.
 
@@ -17,10 +23,10 @@ Stubcal is a private tool that you set up yourself. It runs in your own Google a
 
 The screenshots use sample data.
 
-```mermaid
-flowchart LR
-  A[Paper ticket] --> B[One or more photos] --> C[Gemini reads it] --> D[You check it] --> E[Google Calendar]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/flow-dark.png">
+  <img src="docs/flow.png" alt="Photograph one or more tickets, Gemini reads them, you check the details, and they are saved to Google Calendar" width="100%">
+</picture>
 
 ## Limitations
 
