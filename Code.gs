@@ -1,0 +1,382 @@
+const MODEL = 'gemini-3.5-flash-lite';
+const VIESHOW = 'https://www.vscinemas.com.tw/vsweb/film/';
+const DEFAULT_REMINDERS = [30];
+
+// Google Maps listing name plus address, so the link opens the right place
+const HSR = {
+  '南港': 'Nangang, No. 313, Section 1, Nangang Rd, Nangang District, Taipei City 115',
+  '台北': 'HSR Taipei Station, No. 3, Beiping W Rd, Zhongzheng District, Taipei City 100',
+  '板橋': 'Banqiao, No. 7, Section 2, Xianmin Blvd, Banqiao District, New Taipei City 220',
+  '桃園': 'Taoyuan HSR station, Zhongli District, Taoyuan City 320',
+  '新竹': 'Hsinchu, No. 6, Gaotie 7th Rd, Zhubei City, Hsinchu County 302',
+  '苗栗': 'THSR Miaoli Station, No. 268, Gaotie 3rd Rd, Houlong Township, Miaoli County 356',
+  '台中': 'Taiwan High Speed Rail Taichung Station, No. 8, Zhanqu 2nd Rd, Wuri District, Taichung City 414',
+  '彰化': 'Changhua, No. 99, Section 2, Zhanqu Rd, Tianzhong Township, Changhua County 520',
+  '雲林': 'Yunlin, No. 301, Zhanqian E Rd, Huwei Township, Yunlin County 632',
+  '嘉義': 'Chiayi, No. 168, Gaotie W Rd, Taibao City, Chiayi County 612',
+  '台南': 'Tainan, No. 100, Guiren Blvd, Guiren District, Tainan City 711',
+  '左營': 'Taiwan High Speed Rail Zuoying Station, No. 105, Gaotie Rd, Zuoying District, Kaohsiung City 813'
+};
+// TRA stations that differ from "<name> Station"
+const TRA = { '板橋': HSR['板橋'], '南港': HSR['南港'], '台北': 'Taipei Main Station' };
+
+// Keyed by the branch name printed on the ticket
+const CINEMAS = {
+  '信義': 'Vieshow Cinemas Xinyi, No. 20, Songshou Rd, Xinyi District, Taipei City 110',
+  '板橋': 'Vieshow Cinemas Banqiao Mega City, 10F, No. 28, Xinzhan Rd, Banqiao District, New Taipei City 220',
+  '京站': 'Vieshow Cinemas Taipei Qsquare, 5F, No. 209, Section 1, Shimin Blvd, Datong District, Taipei City 103',
+  '巨城': 'Vie Show Cinemas Hsinchu Big City, 4F-3, No. 176, Minquan Rd, East District, Hsinchu City 300',
+  '新竹大遠百': 'Vie Show Cinemas Hsinchu FE21, No. 323, Xida Rd, East District, Hsinchu City 300',
+  '中和': 'Vieshow Cinemas Global Mall Zhonghe',
+  '林口': 'Vie Show Cinemas Linkou Mitsui Outlet Park'
+};
+
+// Fixed spellings so titles stay consistent. Other TRA stations use Gemini's reading.
+const STATIONS = {
+  '基隆': 'Keelung', '七堵': 'Qidu', '汐止': 'Xizhi', '南港': 'Nangang', '松山': 'Songshan', '台北': 'Taipei',
+  '萬華': 'Wanhua', '板橋': 'Banqiao', '樹林': 'Shulin', '鶯歌': 'Yingge', '桃園': 'Taoyuan', '中壢': 'Zhongli',
+  '竹北': 'Zhubei', '新竹': 'Hsinchu', '竹南': 'Zhunan', '苗栗': 'Miaoli', '豐原': 'Fengyuan', '台中': 'Taichung',
+  '彰化': 'Changhua', '員林': 'Yuanlin', '雲林': 'Yunlin', '斗六': 'Douliu', '嘉義': 'Chiayi', '新營': 'Xinying',
+  '台南': 'Tainan', '岡山': 'Gangshan', '新左營': 'Xinzuoying', '左營': 'Zuoying', '高雄': 'Kaohsiung',
+  '鳳山': 'Fengshan', '屏東': 'Pingtung', '潮州': 'Chaozhou', '台東': 'Taitung', '池上': 'Chishang',
+  '玉里': 'Yuli', '花蓮': 'Hualien', '蘇澳': "Su'ao", '羅東': 'Luodong', '宜蘭': 'Yilan', '礁溪': 'Jiaoxi',
+  '頭城': 'Toucheng', '瑞芳': 'Ruifang'
+};
+
+// Order matters: the more specific name comes first
+const TRAIN_NAMES = [['普悠瑪', 'Puyuma'], ['太魯閣', 'Taroko'], ['自強', 'Tze-Chiang'], ['莒光', 'Chu-Kuang'],
+  ['復興', 'Fu-Hsing'], ['區間快', 'Fast Local Train'], ['區間', 'Local Train']];
+
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle('Ticket to Calendar')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+// Saved contacts, plus "other contacts" (people you've emailed)
+function getContacts() {
+  const found = {};
+  const collect = people => (people || []).forEach(p => {
+    const name = p.names && p.names[0] ? p.names[0].displayName : '';
+    (p.emailAddresses || []).forEach(e => {
+      const email = (e.value || '').toLowerCase();
+      if (email && !found[email]) found[email] = { name: name, email: email };
+    });
+  });
+  let token;
+  do {
+    const r = People.People.Connections.list('people/me', { personFields: 'names,emailAddresses', pageSize: 1000, pageToken: token });
+    collect(r.connections);
+    token = r.nextPageToken;
+  } while (token);
+  do {
+    const r = People.OtherContacts.list({ readMask: 'names,emailAddresses', pageSize: 1000, pageToken: token });
+    collect(r.otherContacts);
+    token = r.nextPageToken;
+  } while (token);
+  return Object.values(found);
+}
+
+// Called by the page with a base64 JPEG
+function scanTicket(base64) {
+  const ticket = readTicket(base64);
+  const rejected = rejection(ticket);
+  if (rejected) return { status: 'rejected', message: rejected };
+  if (ticket.type === 'MOVIE' && ticket.movieTitle) Object.assign(ticket, findFilm(stripFormat(ticket.movieTitle)));
+  // Always open the editor, so nothing is saved without a look
+  const draft = toDraft(ticket);
+  draft.color = PropertiesService.getUserProperties().getProperty('COLOR_' + draft.kind) || '';
+  return { status: 'review', draft: draft };
+}
+
+function rejection(t) {
+  if ((t.type === 'TRA' || t.type === 'HSR') && t.nonReserved === 'yes') {
+    return 'The ticket you scanned is a non-reserved ticket for ' + t.type + '.';
+  }
+  return '';
+}
+
+function getReminders() {
+  const saved = PropertiesService.getUserProperties().getProperty('REMINDERS');
+  return saved ? JSON.parse(saved) : DEFAULT_REMINDERS;
+}
+
+function cleanReminders(list) {
+  return [...new Set(list.map(Number))].filter(m => m >= 5 && m <= 40320).slice(0, 5);
+}
+
+// Minutes before the event. Calendar allows 5 popups, each 5 minutes to 4 weeks.
+function saveReminders(list) {
+  const clean = cleanReminders(list);
+  PropertiesService.getUserProperties().setProperty('REMINDERS', JSON.stringify(clean));
+  return clean;
+}
+
+function readTicket(base64) {
+  const key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  if (!key) throw new Error('Add GEMINI_API_KEY under Project Settings > Script properties.');
+
+  const prompt = [
+    'Read this Taiwanese ticket: TRA (台鐵), HSR (高鐵) or a VieShow (威秀) cinema ticket.',
+    'The photo may show parts of other tickets. Read only the one that is fully visible in front.',
+    'Copy only what is printed. Use an empty string for anything you cannot read clearly. Never guess.',
+    'type: TRA, HSR, MOVIE or UNKNOWN.',
+    'date: the travel or screening date (not the purchase date) as YYYY-MM-DD. If it uses the ROC calendar, add 1911.',
+    'startTime, endTime: 24h HH:MM. For trains these are departure and arrival.',
+    'nonReserved: yes if an HSR ticket says 自由座, or a TRA ticket prints no train number and departure time. Otherwise no.',
+    'trainType: TRA train type exactly as printed in Chinese, e.g. 自強, 區間.',
+    'from, to: station names in English, e.g. Taipei, Hsinchu, Zuoying.',
+    'fromZh, toZh: departure and arrival stations in Chinese without the 站 suffix.',
+    'movieTitle: as printed. cinema: full branch name in Chinese.',
+    'train, car: train number and car number (trains only).',
+    'hall, row: cinema hall and seat row (cinema only). seat: seat number as printed, e.g. 9D or 12.'
+  ].join('\n');
+
+  const fields = ['type', 'date', 'startTime', 'endTime', 'from', 'to', 'fromZh', 'toZh', 'movieTitle', 'cinema', 'nonReserved', 'trainType', 'train', 'car', 'hall', 'row', 'seat'];
+  const properties = {};
+  fields.forEach(f => properties[f] = { type: 'string' });
+  properties.type.enum = ['TRA', 'HSR', 'MOVIE', 'UNKNOWN'];
+  properties.nonReserved.enum = ['yes', 'no'];
+
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent';
+  const request = {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { 'x-goog-api-key': key },
+    muteHttpExceptions: true,
+    payload: JSON.stringify({
+      contents: [{ parts: [{ inline_data: { mime_type: 'image/jpeg', data: base64 } }, { text: prompt }] }],
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseJsonSchema: { type: 'object', properties: properties, required: fields }
+      }
+    })
+  };
+  let res = UrlFetchApp.fetch(url, request);
+  if ([429, 500, 503].indexOf(res.getResponseCode()) >= 0) { // busy, so try once more
+    Utilities.sleep(2000);
+    res = UrlFetchApp.fetch(url, request);
+  }
+  const code = res.getResponseCode();
+  if (code === 429 || code === 503) throw new Error('Gemini is busy or out of quota. Try again in a minute.');
+  if (code !== 200) throw new Error('Gemini ' + code + ': ' + res.getContentText().slice(0, 300));
+  try {
+    return JSON.parse(JSON.parse(res.getContentText()).candidates[0].content.parts[0].text);
+  } catch (e) {
+    console.warn('Gemini reply: ' + res.getContentText().slice(0, 500));
+    throw new Error('Couldn\'t read the photo. Please try again.');
+  }
+}
+
+// (數位)社群清算 -> 社群清算
+function stripFormat(title) {
+  return title.replace(/^\s*([（(][^）)]*[）)]\s*)+/, '');
+}
+
+// The value of the entry whose key appears in the text (longest key wins)
+function lookup(table, text) {
+  const key = Object.keys(table).filter(k => text.indexOf(k) >= 0).sort((a, b) => b.length - a.length)[0];
+  return key ? table[key] : '';
+}
+
+function stationZh(name) {
+  return String(name || '').replace(/臺/g, '台').replace(/站$/, '').trim();
+}
+
+function makeNotes(t) {
+  const clean = v => String(v || '').replace(/[^A-Za-z0-9]/g, '');
+  if (t.type === 'MOVIE') {
+    const hall = clean(t.hall).replace(/^[A-Za-z]+(?=\d)/, '');
+    const seat = clean(t.row) + clean(t.seat);
+    return [hall && 'Studio ' + hall, seat && 'Seat ' + seat].filter(Boolean).join(' | ');
+  }
+  const found = TRAIN_NAMES.filter(n => (t.trainType || '').indexOf(n[0]) >= 0)[0];
+  const name = t.type === 'TRA' ? (found ? found[1] : t.trainType) : '';
+  const train = [name, clean(t.train) && 'No. ' + clean(t.train)].filter(Boolean).join(' ');
+  const place = [clean(t.car) && 'Car ' + clean(t.car), clean(t.seat) && 'Seat ' + clean(t.seat)].filter(Boolean).join(', ');
+  return [train, place].filter(Boolean).join(' | ');
+}
+
+function toDraft(t) {
+  const isMovie = t.type === 'MOVIE';
+  const isTrain = t.type === 'TRA' || t.type === 'HSR';
+  const problems = [];
+  if (!isMovie && !isTrain) problems.push('Couldn\'t tell what kind of ticket this is.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(t.date)) problems.push('Couldn\'t read the date.');
+  if (!/^\d{2}:\d{2}$/.test(t.startTime)) problems.push('Couldn\'t read the start time.');
+  if (isTrain && !/^\d{2}:\d{2}$/.test(t.endTime)) problems.push('Couldn\'t read the arrival time.');
+  if (isTrain && (!t.from || !t.to || !t.fromZh)) problems.push('Couldn\'t read the stations.');
+  if (isTrain && (!t.train || !t.car || !t.seat)) problems.push('Couldn\'t read the train, car or seat.');
+  if (isMovie && (!t.movieTitle || !t.cinema)) problems.push('Couldn\'t read the movie title or cinema.');
+
+  const movie = t.englishTitle || stripFormat(t.movieTitle || '');
+  const fromZh = stationZh(t.fromZh);
+  const from = STATIONS[fromZh] || t.from, to = STATIONS[stationZh(t.toZh)] || t.to;
+  // An unrecognized ticket gets a blank title, which has to be filled in before saving
+  const title = isMovie ? '[Movie] ' + movie : isTrain ? '[' + t.type + '] ' + (from || '') + ' > ' + (to || '') : '';
+
+  let location = '';
+  if (isMovie) {
+    location = lookup(CINEMAS, t.cinema || '');
+    if (!location) {
+      location = t.cinema;
+      if (t.cinema) problems.push('Please edit the location. No English name is saved.');
+    }
+  } else if (isTrain && fromZh) {
+    location = (t.type === 'HSR' ? HSR[fromZh] : TRA[fromZh]) || from + ' Station';
+  }
+
+  if (isMovie) {
+    if (/\p{Script=Han}/u.test(movie)) problems.push('Please enter the English title.');
+    else if (t.unsure) problems.push('Please check the English title.');
+    if (!t.runtime) problems.push('Please select runtime to create end time.');
+  }
+
+  let start = '', end = '';
+  if (t.date && t.startTime) {
+    start = t.date + 'T' + t.startTime;
+    const s = toDate(start);
+    let e;
+    if (isMovie) {
+      if (t.runtime) e = new Date(s.getTime() + t.runtime * 60000);
+    } else if (t.endTime) {
+      e = toDate(t.date + 'T' + t.endTime);
+      if (e <= s) e = new Date(e.getTime() + 86400000); // arrives after midnight
+    }
+    if (e && !isNaN(e)) end = fromDate(e);
+    // A misread year or month usually lands far from today
+    if (!isNaN(s)) {
+      const day = new Date(t.date + 'T00:00:00Z').toUTCString().slice(5, 16); // e.g. 30 Oct 2026
+      if (t.date < fromDate(new Date()).slice(0, 10)) problems.push(day + ' is in the past.');
+      else if ((s - new Date()) / 86400000 > 120) problems.push(day + ' is over 4 months away.');
+    }
+  }
+  return { kind: t.type, title: title, location: location, start: start, end: end, details: isMovie || isTrain ? makeNotes(t) : '',
+    needsRuntime: isMovie && !t.runtime, problems: problems };
+}
+
+// VieShow gives title and runtime. Wikipedia is the backup for the title only.
+function findFilm(title) {
+  let film = null, runtime = 0;
+  try {
+    const cache = CacheService.getScriptCache();
+    const saved = cache.get('FILMS');
+    if (saved) film = matchFilm(title, JSON.parse(saved));
+    if (!film) { // nothing cached, or the film was listed since
+      const films = fetchFilms();
+      if (films.length) cache.put('FILMS', JSON.stringify(films), 6 * 3600);
+      film = matchFilm(title, films);
+    }
+    if (film) runtime = parseRuntime(UrlFetchApp.fetch(VIESHOW + 'detail.aspx?id=' + film.id).getContentText());
+  } catch (e) {
+    console.warn('VieShow: ' + e);
+  }
+  const found = film && film.english ? { englishTitle: titleCase(film.english) } : wikipediaTitle(title);
+  if (runtime) found.runtime = runtime;
+  return found;
+}
+
+function fetchFilms() {
+  const pages = ['index.aspx', 'index.aspx?p=2', 'index.aspx?p=3', 'index.aspx?p=4', 'coming.aspx'];
+  const html = UrlFetchApp.fetchAll(pages.map(p => ({ url: VIESHOW + p, muteHttpExceptions: true })))
+    .map(r => r.getContentText()).join('\n');
+  return parseFilms(html);
+}
+
+function parseFilms(html) {
+  const pattern = /<h2>\s*<a href="detail\.aspx\?id=(\d+)">([^<]*)<\/a>\s*<\/h2>\s*(?:<h3>([^<]*)<\/h3>)?/g;
+  const films = [];
+  let m;
+  while ((m = pattern.exec(html))) films.push({ id: m[1], zh: m[2], english: (m[3] || '').trim() });
+  return films;
+}
+
+function wikipediaTitle(title) {
+  try {
+    const url = 'https://zh.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrlimit=3' +
+      '&prop=langlinks&lllang=en&gsrsearch=' + encodeURIComponent(title);
+    return pickTitle(title, JSON.parse(UrlFetchApp.fetch(url).getContentText()));
+  } catch (e) {
+    console.warn('Wikipedia: ' + e);
+    return {};
+  }
+}
+
+// Top search result. Unsure unless the Chinese title matches exactly.
+function pickTitle(title, json) {
+  const pages = Object.values((json.query || {}).pages || {}).sort((a, b) => a.index - b.index);
+  const top = pages[0];
+  if (!top || !top.langlinks) return {};
+  return { englishTitle: top.langlinks[0]['*'].replace(/ \([^)]*film\)$/, ''),
+    unsure: normalize(top.title) !== normalize(title) };
+}
+
+function normalize(s) {
+  return s.toLowerCase().replace(/&[#a-z0-9]+;/g, '').replace(/[^\p{L}\p{N}]/gu, '');
+}
+
+// Matches the Chinese or English title. Only format labels may be left over,
+// so a sequel never picks up the original's runtime.
+function matchFilm(title, films) {
+  const wanted = normalize(title);
+  const labels = /^(imax|4dx|3d|2d|gc|muvie|atmos|titan|數位|中文版|英文版|日文版|版)*$/;
+  let best = null, bestLength = 0;
+  films.forEach(film => {
+    [film.zh, film.english].map(normalize).forEach(name => {
+      if (name && name.length > bestLength && wanted.includes(name) && labels.test(wanted.replace(name, ''))) {
+        best = film;
+        bestLength = name.length;
+      }
+    });
+  });
+  return best;
+}
+
+// VieShow writes English titles in capitals
+function titleCase(s) {
+  s = s.replace(/&amp;/g, '&').replace(/&#39;/g, "'");
+  if (s !== s.toUpperCase()) return s;
+  return s.toLowerCase()
+    .replace(/(^|[\s\-(:：])(\p{L})/gu, (m, before, letter) => before + letter.toUpperCase())
+    .replace(/(?<=[^:：] )(A|An|And|Of|The|In|On|To|For)(?= )/g, w => w.toLowerCase())
+    .replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix)\b/g, w => w.toUpperCase());
+}
+
+function parseRuntime(html) {
+  const m = html.match(/片長：\s*<\/td>\s*<td>\s*(\d+)\s*時\s*(\d+)\s*分/);
+  return m ? Number(m[1]) * 60 + Number(m[2]) : 0;
+}
+
+// Taiwan has no daylight saving, so +08:00 is safe
+function toDate(local) { return new Date(local + ':00+08:00'); }
+function fromDate(d) { return new Date(d.getTime() + 8 * 3600000).toISOString().slice(0, 16); }
+
+function createEvent(d) {
+  const start = toDate(d.start), end = toDate(d.end);
+  if (!d.title || /^\[Movie\] *$/.test(d.title) || isNaN(start) || isNaN(end) || end <= start) throw new Error('Check the title and times.');
+
+  const cal = CalendarApp.getDefaultCalendar();
+  const link = 'https://calendar.google.com/calendar/r/day/' + d.start.slice(0, 10).split('-').map(Number).join('/');
+  // The editor can override the defaults for one event
+  const reminders = d.reminders ? cleanReminders(d.reminders) : getReminders();
+  const guests = (d.guests || []).filter(g => /^[^@\s,]+@[^@\s,]+\.[^@\s,]+$/.test(g)).slice(0, 20);
+  const summary = { guests: guests, title: d.title, start: d.start, end: d.end, location: d.location,
+    details: d.details, reminders: reminders, color: d.color || '', link: link };
+
+  const same = cal.getEvents(start, end).some(ev =>
+    ev.getTitle() === d.title && ev.getStartTime().getTime() === start.getTime());
+  if (same) return Object.assign({ status: 'duplicate' }, summary);
+
+  const options = { location: d.location, description: d.details };
+  if (guests.length) Object.assign(options, { guests: guests.join(','), sendInvites: true });
+  const ev = cal.createEvent(d.title, start, end, options);
+  if (d.color) ev.setColor(d.color); // '1' to '11'; empty keeps the calendar's color
+  if (d.kind) PropertiesService.getUserProperties().setProperty('COLOR_' + d.kind, d.color || '');
+  ev.removeAllReminders();
+  reminders.forEach(m => ev.addPopupReminder(m));
+  return Object.assign({ status: 'created', id: ev.getId() }, summary);
+}
+
+function undoEvent(id) {
+  CalendarApp.getDefaultCalendar().getEventById(id).deleteEvent();
+}

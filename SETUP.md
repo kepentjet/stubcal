@@ -1,0 +1,117 @@
+# Setting up Stubcal
+
+This takes about 10 minutes on a computer. See the [README](README.md) for what Stubcal does.
+
+> [!NOTE]
+> Does not support non-reserved tickets.
+
+## What it reads
+
+| Ticket | Event title | Notes |
+| --- | --- | --- |
+| TRA (台鐵), reserved | `[TRA] Banqiao > Hsinchu` | `Tze-Chiang No. 115 \| Car 9, Seat 10` |
+| HSR (高鐵), reserved | `[HSR] Banqiao > Taichung` | `No. 1631 \| Car 1, Seat 12B` |
+| VieShow (威秀) cinema | `[Movie] English title` | `Studio 8 \| Seat K12` |
+
+You can also edit the color, location, reminders and guests before saving.
+
+## Before you start
+
+- A Google account
+- A Gemini API key (you'll get one in step 3)
+- A computer for setup, about 10 minutes
+- You must be 18 or older to use the Gemini API
+
+## Setup
+
+### 1. Create the project
+
+1. Go to [script.google.com](https://script.google.com) and click **New project**.
+2. Click "Untitled project" at the top and rename it **Stubcal**.
+3. Open **Project Settings** (gear icon) and tick **Show "appsscript.json" manifest file in editor**.
+
+### 2. Add the three files
+
+Go back to **Editor** (`< >` icon). For each file, copy its full contents from this repository and replace whatever is there.
+
+| File in this repo | In Apps Script |
+| --- | --- |
+| `Code.gs` | `Code.gs` (already exists) |
+| `appsscript.json` | `appsscript.json` (visible after step 1) |
+| `Index.html` | Click **+** > **HTML** and name it exactly `Index` |
+
+Click **Save** (disk icon).
+
+### 3. Add your Gemini key
+
+1. Go to [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and create an API key.
+2. In Apps Script, open **Project Settings** and scroll to **Script properties**.
+3. Click **Add script property**. Name it `GEMINI_API_KEY`, paste your key as the value, and save.
+
+Keep the key there. Don't paste it into the code or commit it to GitHub.
+
+### 4. Deploy
+
+1. Click **Deploy** > **New deployment**.
+2. Click the gear next to "Select type" and choose **Web app**.
+3. Set **Execute as** to **Me** and **Who has access** to **Only myself**.
+4. Click **Deploy**, then **Authorize access**.
+5. Google will warn that the app isn't verified. That's because it's your own unpublished script. Click **Advanced** > **Go to Stubcal (unsafe)**.
+6. Allow all the permissions, then copy the **Web app URL** (it ends in `/exec`).
+
+### 5. Put it on your phone
+
+Open the URL on your phone, signed in to the same Google account. Then use **Add to Home Screen** from the browser's share menu (iPhone) or ⋮ menu (Android).
+
+## Using it
+
+<img src="docs/home.png" width="260" alt="Home screen with Scan ticket and Choose image buttons">
+
+1. Tap **Scan ticket** to use the camera, or **Choose image** for a saved photo. On a computer you can also drag or paste an image.
+2. Check the event. A yellow box points out anything that needs attention.
+3. For movies with no listed runtime, pick one so the event gets an end time.
+4. Tap **Save**.
+
+| Train ticket | Movie ticket without a runtime | After saving |
+| :---: | :---: | :---: |
+| <img src="docs/review.png" width="240" alt="Event editor for an HSR ticket"> | <img src="docs/movie.png" width="240" alt="Event editor with a warning and runtime choices"> | <img src="docs/saved.png" width="240" alt="Confirmation that the event was added"> |
+
+The screenshots use sample data.
+
+## Permissions
+
+| Permission | Why |
+| --- | --- |
+| Calendar | Create the event, check for duplicates, undo |
+| Connect to an external service | Gemini, the VieShow website, Wikipedia |
+| Contacts and other contacts (read only) | Suggest guests as you type |
+
+## Privacy
+
+Your ticket photo is sent to Google's Gemini API to be read. On the free tier, Google may use what you send to improve its products, and human reviewers may see it. See the [Gemini API terms](https://ai.google.dev/gemini-api/terms). Turn on billing if that matters to you.
+
+## Limitations
+
+- Does not support non-reserved tickets.
+- English addresses are saved for seven VieShow cinemas (Xinyi, Banqiao, Qsquare, Hsinchu Big City, Hsinchu FE21, Zhonghe, Linkou). For others, edit the location, or add the cinema to `CINEMAS` in `Code.gs`.
+- Smaller TRA stations are spelled however Gemini reads them.
+- English movie titles and runtimes depend on the VieShow site and Wikipedia, so check them.
+- Times are Taipei time.
+
+## Updating
+
+Paste in the new files, save, then **Deploy** > **Manage deployments** > pencil icon > **Version: New version** > **Deploy**. The URL stays the same. **New deployment** would give you a new URL.
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| "Add GEMINI_API_KEY..." | The script property is missing or misspelled (step 3). |
+| "Gemini is busy or out of quota" | Wait a minute and try again. |
+| Google says it can't open the file | Your browser is probably using a different Google account. Sign in to only the one that owns the script, or use a private window. |
+| Changes don't show up | Deploy a new version (see Updating). |
+| "Couldn't load contacts" | Redeploy and allow the contacts permissions. You can still type emails. |
+
+## Using an AI agent
+
+If you'd like an AI assistant to walk you through setup, point it at [AGENTS.md](AGENTS.md).
