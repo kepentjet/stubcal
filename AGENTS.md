@@ -1,6 +1,6 @@
 # Setup instructions for AI agents
 
-You are helping a person set up Stubcal, a ticket-to-calendar web app for physical Taiwanese tickets built on Google Apps Script, in their own Google account. It reads a photo of a paper ticket and creates a Google Calendar event. It currently supports HSR, TRA and VieShow tickets. `SETUP.md` has the same setup for humans. Stubcal does not support non-reserved tickets.
+You are helping a person set up Stubcal, a ticket-to-calendar web app for physical Taiwanese tickets built on Google Apps Script, in their own Google account. It reads a photo of a paper ticket and creates a Google Calendar event. It currently supports HSR and TRA tickets, and VieShow, Showtime, Ambassador, Miramar and in89 cinema tickets. `SETUP.md` has the same setup for humans. Stubcal does not support non-reserved tickets.
 
 ## Rules
 

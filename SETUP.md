@@ -11,7 +11,9 @@ This takes about 10 minutes on a computer. See the [README](README.md) for what 
 | --- | --- | --- |
 | TRA (台鐵), reserved | `[TRA] Songshan > Hualien` | `Puyuma No. 228 \| Car 4, Seat 27` |
 | HSR (高鐵), reserved | `[HSR] Taipei > Chiayi` | `No. 825 \| Car 7, Seat 15D` |
-| VieShow (威秀) cinema | `[Movie] Spirited Away` | `Studio 5 \| Seat F7` |
+| Cinema (see below) | `[Movie] Spirited Away` | `Studio 5 \| Seat F7` |
+
+Cinema tickets: VieShow (威秀), Showtime (秀泰), Ambassador (國賓), Miramar (美麗華) and in89 (豪華). Stubcal has only been built around VieShow so far among these, so check the first ticket from the others carefully. A numbered seat row is written as `Row 10, Seat 5`.
 
 You can also edit the color, location, reminders and guests before saving.
 
@@ -65,9 +67,9 @@ Open the URL on your phone, signed in to the same Google account. Then use **Add
 
 ## Using it
 
-<img src="docs/home.png" width="260" alt="Home screen with Scan ticket and Choose image buttons">
+<img src="docs/home.png" width="260" alt="Home screen with Scan ticket and Upload image buttons and the supported tickets">
 
-1. Tap **Scan ticket** to use the camera, or **Choose image** for a saved photo. On a computer you can also drag or paste an image.
+1. Tap **Scan ticket** to use the camera, or **Upload image** for a saved photo. On a computer you can also drag or paste an image.
 2. Check the event. A yellow box points out anything that needs attention.
 3. For movies with no listed runtime, pick one so the event gets an end time.
 4. Tap **Save**.
@@ -93,9 +95,10 @@ Your ticket photo is sent to Google's Gemini API to be read. On the free tier, G
 ## Limitations
 
 - Does not support non-reserved tickets.
-- English addresses are saved for seven VieShow cinemas (Xinyi, Banqiao, Qsquare, Hsinchu Big City, Hsinchu FE21, Zhonghe, Linkou). For others, edit the location, or add the cinema to `CINEMAS` in `Code.gs`.
+- English addresses are saved for branches of the five cinema chains in `CINEMAS` in `Code.gs`. They were not all compared with Google Maps. For a missing or wrong one, edit the location or the list.
 - Smaller TRA stations are spelled however Gemini reads them.
-- English movie titles and runtimes depend on the VieShow site and Wikipedia, so check them.
+- English movie titles and runtimes depend on the VieShow site and Wikipedia for every chain, so check them.
+- The logos under Supported Tickets load from each company's website. If one moves, only its name shows.
 - Times are Taipei time.
 
 ## Updating

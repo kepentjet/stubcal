@@ -20,15 +20,70 @@ const HSR = {
 // TRA stations that differ from "<name> Station"
 const TRA = { '板橋': HSR['板橋'], '南港': HSR['南港'], '台北': 'Taipei Main Station' };
 
-// Keyed by the branch name printed on the ticket
+// By chain, then by the branch name printed on the ticket ('|' separates other spellings)
 const CINEMAS = {
-  '信義': 'Vieshow Cinemas Xinyi, No. 20, Songshou Rd, Xinyi District, Taipei City 110',
-  '板橋': 'Vieshow Cinemas Banqiao Mega City, 10F, No. 28, Xinzhan Rd, Banqiao District, New Taipei City 220',
-  '京站': 'Vieshow Cinemas Taipei Qsquare, 5F, No. 209, Section 1, Shimin Blvd, Datong District, Taipei City 103',
-  '巨城': 'Vie Show Cinemas Hsinchu Big City, 4F-3, No. 176, Minquan Rd, East District, Hsinchu City 300',
-  '新竹大遠百': 'Vie Show Cinemas Hsinchu FE21, No. 323, Xida Rd, East District, Hsinchu City 300',
-  '中和': 'Vieshow Cinemas Global Mall Zhonghe',
-  '林口': 'Vie Show Cinemas Linkou Mitsui Outlet Park'
+  VieShow: {
+    '信義': 'Vieshow Cinemas Xinyi, No. 20, Songshou Rd, Xinyi District, Taipei City 110',
+    '南港': 'Vieshow Cinemas Nangang LaLaport, 5F, No. 131, Jingmao 2nd Rd, Nangang District, Taipei City 115',
+    '京站': 'Vieshow Cinemas Taipei Qsquare, 5F, No. 209, Section 1, Shimin Blvd, Datong District, Taipei City 103',
+    '西門': 'Vieshow Cinemas Taipei Ximen, 8F-11F, No. 52, Hanzhong St, Wanhua District, Taipei City 108',
+    '裕隆城': 'Vieshow Cinemas Xindian Yulon City, 7F, No. 70, Section 3, Zhongxing Rd, Xindian District, New Taipei City 231',
+    '板橋': 'Vieshow Cinemas Banqiao Mega City, 10F, No. 28, Xinzhan Rd, Banqiao District, New Taipei City 220',
+    '中和': 'Vieshow Cinemas Global Mall Zhonghe, 4F, No. 122, Section 3, Zhongshan Rd, Zhonghe District, New Taipei City 235',
+    '林口': 'Vie Show Cinemas Linkou Mitsui Outlet Park, 3F, No. 356, Section 1, Wenhua 3rd Rd, Linkou District, New Taipei City 244',
+    '統領': 'Vie Show Cinemas Taoyuan Tonlin, 9F, No. 61, Zhongzheng Rd, Taoyuan District, Taoyuan City 330',
+    '桃知道': 'Vieshow Cinemas Taoyuan Geleven Plaza, 4F, No. 301, Nanping Rd, Taoyuan District, Taoyuan City 330',
+    '新竹大遠百': 'Vie Show Cinemas Hsinchu FE21, 8F, No. 323, Xida Rd, East District, Hsinchu City 300',
+    '巨城': 'Vie Show Cinemas Hsinchu Big City, 4F-3, No. 176, Minquan Rd, East District, Hsinchu City 300',
+    '頭份|尚順': 'Vie Show Cinemas Toufen Shang Shun Mall, 7F, No. 8, Yule St, Toufen City, Miaoli County 351',
+    '台中大遠百': 'Vie Show Cinemas Taichung Top City, 13F, No. 251, Section 3, Taiwan Blvd, Xitun District, Taichung City 407',
+    'ifg|遠雄廣場': 'Vieshow Cinemas Taichung iFG, 4F, No. 186, Section 4, Fuxing Rd, East District, Taichung City 401',
+    '台南大遠百': 'Vieshow Cinemas Tainan FE21, 5F, No. 60, Gongyuan Rd, West Central District, Tainan City 700',
+    'focus': 'Vieshow Cinemas Tainan Focus, 11F, No. 166, Zhongshan Rd, West Central District, Tainan City 700',
+    '南紡': 'Vieshow Cinemas Tainan T.S. Mall, 5F, No. 366, Section 1, Zhonghua E Rd, East District, Tainan City 701',
+    '高雄大遠百': 'Vieshow Cinemas Kaohsiung FE21, 13F, No. 21, Sanduo 4th Rd, Lingya District, Kaohsiung City 802',
+    '花蓮|新天堂': 'Vieshow Cinemas Hualien Paradise, 3F, No. 503, Section 1, Nanbin Rd, Ji\'an Township, Hualien County 973'
+  },
+  Showtime: {
+    '大巨蛋': 'Showtime Cinemas Taipei Dome, 2F, No. 105, Guangfu S Rd, Xinyi District, Taipei City 110',
+    '欣欣': 'Showtime Cinemas Shin Shin, No. 247, Linsen N Rd, Zhongshan District, Taipei City 104',
+    '土城': 'Showtime Cinemas Tucheng, No. 210, Section 2, Xuefu Rd, Tucheng District, New Taipei City 236',
+    '樹林': 'Showtime Cinemas Shulin, No. 40-6, Shuxin Rd, Shulin District, New Taipei City 238',
+    '站前': 'Showtime Cinemas Taichung Station, No. 76, Nanjing Rd, East District, Taichung City 401',
+    '文心': 'Showtime Cinemas Taichung Wenxin, 7F-8F, No. 289, Wenxin South Rd, Nantun District, Taichung City 408',
+    '麗寶': 'Showtime Cinemas Taichung Lihpao, 3F, No. 181, Section 2, Yuemei E Rd, Houli District, Taichung City 421',
+    '嘉義': 'Showtime Cinemas Chiayi, No. 299, Wenhua Rd, West District, Chiayi City 600',
+    '基隆': 'Showtime Cinemas Keelung, No. 177, Xin 1st Rd, Keelung City',
+    '花蓮': 'Showtime Cinemas Hualien, No. 69, Guolian 5th Rd, Hualien City, Hualien County 970',
+    '台東': 'Showtime Cinemas Taitung, No. 93, Xinsheng Rd, Taitung City, Taitung County 950',
+    '北港': 'Showtime Cinemas Beigang, 2F, No. 101, Huanan Rd, Beigang Township, Yunlin County 651',
+    '仁德': 'Showtime Cinemas Tainan Rende, 2F, No. 759, Section 3, Datong Rd, Rende District, Tainan City 717',
+    '岡山': 'Showtime Cinemas Gangshan, 4F, No. 2, Lane 1, Jie\'an Rd, Gangshan District, Kaohsiung City 820',
+    '夢時代': 'Showtime Cinemas Kaohsiung Dream Mall, 8F, No. 789, Zhonghua 5th Rd, Qianzhen District, Kaohsiung City 806'
+  },
+  Ambassador: {
+    '西門|大戲院': 'Ambassador Theatre Ximen, No. 88, Chengdu Rd, Wanhua District, Taipei City 108',
+    '長春': 'Ambassador Theatres Changchun, No. 176, Changchun Rd, Zhongshan District, Taipei City 104',
+    '新莊|晶冠': 'Ambassador Theatres Xinzhuang Crown, 3F-4F, No. 66, Wugong Rd, Xinzhuang District, New Taipei City 242',
+    '林口|昕境': 'Ambassador Theatres Linkou, 4F, No. 2, Lane 402, Section 1, Wenhua 3rd Rd, Linkou District, New Taipei City 244',
+    '淡水|禮萊': 'Ambassador Theatres Tamsui, No. 2, Section 1, Zhongzheng Rd, Tamsui District, New Taipei City 251',
+    '八德': 'Ambassador Theatres Bade, 3F, No. 728, Section 1, Jieshou Rd, Bade District, Taoyuan City 334',
+    '義大': 'Ambassador Theatres Kaohsiung E-Da, 3F, No. 12, Section 1, Xuecheng Rd, Dashu District, Kaohsiung City 840',
+    'skm|草衙': 'Ambassador Theatres Kaohsiung SKM Park, 3F, No. 100, Zhongshan 4th Rd, Qianzhen District, Kaohsiung City 806',
+    '屏東': 'Ambassador Theatres Pingtung Global Mall, 6F, No. 90, Ren\'ai Rd, Pingtung City, Pingtung County 900'
+  },
+  Miramar: {
+    '大直|美麗華': 'Miramar Cinemas, 6F, No. 22, Jingye 3rd Rd, Zhongshan District, Taipei City 104'
+  },
+  in89: {
+    '桃園': 'in89 Cinemax Taoyuan Station, No. 56, Zhongzheng Rd, Taoyuan District, Taoyuan City 330',
+    '大里': 'in89 Cinemax Dali, Dali Art Plaza, Dali District, Taichung City',
+    '豐原': 'in89 Cinemax Fengyuan, 5F, No. 500, Chenggong Rd, Fengyuan District, Taichung City 420',
+    '嘉義': 'in89 Cinemax Chiayi, No. 328, Minzu Rd, East District, Chiayi City 600',
+    '駁二|鹽埕': 'in89 Pier-2 Cinema, No. 5-1, Dayong Rd, Yancheng District, Kaohsiung City 803',
+    '大立': 'in89 Cinemax Kaohsiung Talee, 9F, No. 57, Wufu 3rd Rd, Qianjin District, Kaohsiung City 801',
+    '澎湖': 'in89 Cinemax Penghu, No. 158, Tonghe Rd, Magong City, Penghu County 880'
+  }
 };
 
 // Fixed spellings so titles stay consistent. Other TRA stations use Gemini's reading.
@@ -49,7 +104,7 @@ const TRAIN_NAMES = [['普悠瑪', 'Puyuma'], ['太魯閣', 'Taroko'], ['自強'
 
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('Ticket to Calendar')
+    .setTitle('Stubcal')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
@@ -117,7 +172,8 @@ function readTicket(base64) {
   if (!key) throw new Error('Add GEMINI_API_KEY under Project Settings > Script properties.');
 
   const prompt = [
-    'Read this Taiwanese ticket: TRA (台鐵), HSR (高鐵) or a VieShow (威秀) cinema ticket.',
+    'Read this Taiwanese ticket: TRA (台鐵), HSR (高鐵) or a cinema ticket (威秀 VieShow, 秀泰 Showtime, 國賓 Ambassador, 美麗華 Miramar, in89 豪華).',
+    'chain: the cinema chain (cinema tickets only). Use Other for any other chain.',
     'The photo may show parts of other tickets. Read only the one that is fully visible in front.',
     'Copy only what is printed. Use an empty string for anything you cannot read clearly. Never guess.',
     'type: TRA, HSR, MOVIE or UNKNOWN.',
@@ -127,16 +183,17 @@ function readTicket(base64) {
     'trainType: TRA train type exactly as printed in Chinese, e.g. 自強, 區間.',
     'from, to: station names in English, e.g. Taipei, Hsinchu, Zuoying.',
     'fromZh, toZh: departure and arrival stations in Chinese without the 站 suffix.',
-    'movieTitle: as printed. cinema: full branch name in Chinese.',
+    'movieTitle: as printed. cinema: full branch name as printed, in Chinese.',
     'train, car: train number and car number (trains only).',
     'hall, row: cinema hall and seat row (cinema only). seat: seat number as printed, e.g. 9D or 12.'
   ].join('\n');
 
-  const fields = ['type', 'date', 'startTime', 'endTime', 'from', 'to', 'fromZh', 'toZh', 'movieTitle', 'cinema', 'nonReserved', 'trainType', 'train', 'car', 'hall', 'row', 'seat'];
+  const fields = ['type', 'date', 'startTime', 'endTime', 'from', 'to', 'fromZh', 'toZh', 'movieTitle', 'chain', 'cinema', 'nonReserved', 'trainType', 'train', 'car', 'hall', 'row', 'seat'];
   const properties = {};
   fields.forEach(f => properties[f] = { type: 'string' });
   properties.type.enum = ['TRA', 'HSR', 'MOVIE', 'UNKNOWN'];
   properties.nonReserved.enum = ['yes', 'no'];
+  properties.chain.enum = ['VieShow', 'Showtime', 'Ambassador', 'Miramar', 'in89', 'Other', 'None'];
 
   const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent';
   const request = {
@@ -179,6 +236,14 @@ function lookup(table, text) {
   return key ? table[key] : '';
 }
 
+// '' when the chain or branch isn't in the list
+function cinemaLocation(chain, branch) {
+  const text = String(branch || '').replace(/臺/g, '台').toLowerCase();
+  const table = {};
+  Object.entries(CINEMAS[chain] || {}).forEach(entry => entry[0].split('|').forEach(key => table[key] = entry[1]));
+  return lookup(table, text);
+}
+
 function stationZh(name) {
   return String(name || '').replace(/臺/g, '台').replace(/站$/, '').trim();
 }
@@ -187,8 +252,9 @@ function makeNotes(t) {
   const clean = v => String(v || '').replace(/[^A-Za-z0-9]/g, '');
   if (t.type === 'MOVIE') {
     const hall = clean(t.hall).replace(/^[A-Za-z]+(?=\d)/, '');
-    const seat = clean(t.row) + clean(t.seat);
-    return [hall && 'Studio ' + hall, seat && 'Seat ' + seat].filter(Boolean).join(' | ');
+    const row = clean(t.row), number = clean(t.seat);
+    const seat = /^\d+$/.test(row) && number ? 'Row ' + row + ', Seat ' + number : row + number && 'Seat ' + row + number;
+    return [hall && 'Studio ' + hall, seat].filter(Boolean).join(' | ');
   }
   const found = TRAIN_NAMES.filter(n => (t.trainType || '').indexOf(n[0]) >= 0)[0];
   const name = t.type === 'TRA' ? (found ? found[1] : t.trainType) : '';
@@ -217,7 +283,7 @@ function toDraft(t) {
 
   let location = '';
   if (isMovie) {
-    location = lookup(CINEMAS, t.cinema || '');
+    location = cinemaLocation(t.chain, t.cinema);
     if (!location) {
       location = t.cinema;
       if (t.cinema) problems.push('Please edit the location. No English name is saved.');

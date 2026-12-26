@@ -9,6 +9,7 @@ Most of the work is in `Code.gs`.
 | Where | What to change |
 | --- | --- |
 | `readTicket` | Describe the ticket in the prompt and add its type to `properties.type.enum`. Add any new fields to `fields` |
+| `CINEMAS`, `properties.chain.enum` | Add a cinema branch. For a new chain, also add it to the enum and the prompt |
 | `rejection` | Reject versions of the ticket that shouldn't become events |
 | `toDraft` | Build the title, location, start and end. Add a message to `problems` for anything that couldn't be read. Today, any type other than a movie or train gets a blank title |
 | `makeNotes` | Format the details, such as seat and hall |
