@@ -71,6 +71,11 @@ Open the URL on your phone, signed in to the same Google account. Then use **Add
 
 1. Tap **Scan ticket** to use the camera, or **Upload image** for a saved photo. On a computer you can also drag or paste an image.
 2. Check the event. A yellow box points out anything that needs attention.
+
+   For several tickets, lay them side by side without overlapping, or upload up to 4 photos at once. Tickets that differ only by seat become one event with every seat in the notes. Other tickets are reviewed one after another, followed by one summary of everything saved. The X skips a ticket, and each event is saved as soon as you tap Save. Saving a second seat for an event already in your calendar adds it to that event's notes.
+
+   <img src="docs/multi.png" width="240" alt="Summary of two train tickets saved together, two seats each">
+
 3. For movies with no listed runtime, pick one so the event gets an end time.
 4. Tap **Save**.
 
@@ -98,7 +103,6 @@ Your ticket photo is sent to Google's Gemini API to be read. On the free tier, G
 - English addresses are saved for branches of the five cinema chains in `CINEMAS` in `Code.gs`. They were not all compared with Google Maps. For a missing or wrong one, edit the location or the list.
 - Smaller TRA stations are spelled however Gemini reads them.
 - English movie titles and runtimes depend on the VieShow site and Wikipedia for every chain, so check them.
-- The logos under Supported Tickets load from each company's website. If one moves, only its name shows.
 - Times are Taipei time.
 
 ## Updating

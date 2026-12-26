@@ -1,6 +1,7 @@
 const MODEL = 'gemini-3.5-flash-lite';
 const VIESHOW = 'https://www.vscinemas.com.tw/vsweb/film/';
 const DEFAULT_REMINDERS = [30];
+const MAX_IMAGES = 4;
 
 // Google Maps listing name plus address, so the link opens the right place
 const HSR = {
@@ -132,16 +133,21 @@ function getContacts() {
   return Object.values(found);
 }
 
-// Called by the page with a base64 JPEG
-function scanTicket(base64) {
-  const ticket = readTicket(base64);
-  const rejected = rejection(ticket);
-  if (rejected) return { status: 'rejected', message: rejected };
-  if (ticket.type === 'MOVIE' && ticket.movieTitle) Object.assign(ticket, findFilm(stripFormat(ticket.movieTitle)));
+// Called by the page with one or more base64 JPEGs
+function scanTicket(images) {
+  const tickets = readTickets([].concat(images).slice(0, MAX_IMAGES));
+  const usable = tickets.filter(t => !rejection(t));
+  if (!usable.length) return { status: 'rejected', message: rejection(tickets[0]) };
+  const drafts = groupTickets(usable).map(group => {
+    const ticket = Object.assign({}, group[0], { group: group });
+    if (ticket.type === 'MOVIE' && ticket.movieTitle) Object.assign(ticket, findFilm(stripFormat(ticket.movieTitle)));
+    const draft = toDraft(ticket);
+    draft.color = PropertiesService.getUserProperties().getProperty('COLOR_' + draft.kind) || '';
+    return draft;
+  });
+  if (usable.length < tickets.length) drafts[0].problems.push('Skipped a non-reserved ticket.');
   // Always open the editor, so nothing is saved without a look
-  const draft = toDraft(ticket);
-  draft.color = PropertiesService.getUserProperties().getProperty('COLOR_' + draft.kind) || '';
-  return { status: 'review', draft: draft };
+  return { status: 'review', drafts: drafts };
 }
 
 function rejection(t) {
@@ -149,6 +155,21 @@ function rejection(t) {
     return 'The ticket you scanned is a non-reserved ticket for ' + t.type + '.';
   }
   return '';
+}
+
+// Tickets that match in everything but the seat (and car) become one event
+function groupTickets(tickets) {
+  const groups = {};
+  tickets.forEach((t, i) => {
+    const what = t.type === 'MOVIE'
+      ? [normalize(stripFormat(t.movieTitle || '')), t.chain, normalize(t.cinema || ''), String(t.hall || '').replace(/\W/g, '')]
+      : [String(t.train || '').replace(/\W/g, ''), stationZh(t.fromZh), stationZh(t.toZh)];
+    // Without a date, time and title or train number there's nothing safe to match on
+    const known = t.type !== 'UNKNOWN' && t.date && t.startTime && what[0];
+    const key = known ? [t.type, t.date, t.startTime].concat(what).join('|') : 'ticket ' + i;
+    (groups[key] = groups[key] || []).push(t);
+  });
+  return Object.values(groups);
 }
 
 function getReminders() {
@@ -167,14 +188,15 @@ function saveReminders(list) {
   return clean;
 }
 
-function readTicket(base64) {
+function readTickets(images) {
   const key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
   if (!key) throw new Error('Add GEMINI_API_KEY under Project Settings > Script properties.');
 
   const prompt = [
     'Read this Taiwanese ticket: TRA (台鐵), HSR (高鐵) or a cinema ticket (威秀 VieShow, 秀泰 Showtime, 國賓 Ambassador, 美麗華 Miramar, in89 豪華).',
     'chain: the cinema chain (cinema tickets only). Use Other for any other chain.',
-    'The photo may show parts of other tickets. Read only the one that is fully visible in front.',
+    'There may be several tickets, in one photo or across photos. Return one entry for each ticket whose details are clearly visible.',
+    'Skip a ticket that is mostly hidden behind another. Never combine details from different tickets.',
     'Copy only what is printed. Use an empty string for anything you cannot read clearly. Never guess.',
     'type: TRA, HSR, MOVIE or UNKNOWN.',
     'date: the travel or screening date (not the purchase date) as YYYY-MM-DD. If it uses the ROC calendar, add 1911.',
@@ -202,10 +224,14 @@ function readTicket(base64) {
     headers: { 'x-goog-api-key': key },
     muteHttpExceptions: true,
     payload: JSON.stringify({
-      contents: [{ parts: [{ inline_data: { mime_type: 'image/jpeg', data: base64 } }, { text: prompt }] }],
+      contents: [{ parts: images.map(data => ({ inline_data: { mime_type: 'image/jpeg', data: data } })).concat({ text: prompt }) }],
       generationConfig: {
         responseMimeType: 'application/json',
-        responseJsonSchema: { type: 'object', properties: properties, required: fields }
+        responseJsonSchema: {
+          type: 'object',
+          properties: { tickets: { type: 'array', items: { type: 'object', properties: properties, required: fields } } },
+          required: ['tickets']
+        }
       }
     })
   };
@@ -218,7 +244,11 @@ function readTicket(base64) {
   if (code === 429 || code === 503) throw new Error('Gemini is busy or out of quota. Try again in a minute.');
   if (code !== 200) throw new Error('Gemini ' + code + ': ' + res.getContentText().slice(0, 300));
   try {
-    return JSON.parse(JSON.parse(res.getContentText()).candidates[0].content.parts[0].text);
+    const list = JSON.parse(JSON.parse(res.getContentText()).candidates[0].content.parts[0].text).tickets;
+    if (list.length) return list;
+    const blank = {};
+    fields.forEach(f => blank[f] = '');
+    return [Object.assign(blank, { type: 'UNKNOWN' })];
   } catch (e) {
     console.warn('Gemini reply: ' + res.getContentText().slice(0, 500));
     throw new Error('Couldn\'t read the photo. Please try again.');
@@ -248,19 +278,63 @@ function stationZh(name) {
   return String(name || '').replace(/臺/g, '台').replace(/站$/, '').trim();
 }
 
+// One event can hold several seats, e.g. "Car 4, Seat 27, 28" or "Studio 5 | Seat F7, F8"
 function makeNotes(t) {
   const clean = v => String(v || '').replace(/[^A-Za-z0-9]/g, '');
+  const places = (t.group || [t]).map(x => {
+    const row = clean(x.row), seat = clean(x.seat);
+    if (t.type !== 'MOVIE') return { where: clean(x.car) && 'Car ' + clean(x.car), seat: seat };
+    // numbered rows ("10排5號") must not run together with the seat number
+    if (/^\d+$/.test(row) && seat) return { where: 'Row ' + row, seat: seat };
+    return { where: '', seat: row + seat };
+  });
+  let head;
   if (t.type === 'MOVIE') {
     const hall = clean(t.hall).replace(/^[A-Za-z]+(?=\d)/, '');
-    const row = clean(t.row), number = clean(t.seat);
-    const seat = /^\d+$/.test(row) && number ? 'Row ' + row + ', Seat ' + number : row + number && 'Seat ' + row + number;
-    return [hall && 'Studio ' + hall, seat].filter(Boolean).join(' | ');
+    head = hall && 'Studio ' + hall;
+  } else {
+    const found = TRAIN_NAMES.filter(n => (t.trainType || '').indexOf(n[0]) >= 0)[0];
+    const name = t.type === 'TRA' ? (found ? found[1] : t.trainType) : '';
+    head = [name, clean(t.train) && 'No. ' + clean(t.train)].filter(Boolean).join(' ');
   }
-  const found = TRAIN_NAMES.filter(n => (t.trainType || '').indexOf(n[0]) >= 0)[0];
-  const name = t.type === 'TRA' ? (found ? found[1] : t.trainType) : '';
-  const train = [name, clean(t.train) && 'No. ' + clean(t.train)].filter(Boolean).join(' ');
-  const place = [clean(t.car) && 'Car ' + clean(t.car), clean(t.seat) && 'Seat ' + clean(t.seat)].filter(Boolean).join(', ');
-  return [train, place].filter(Boolean).join(' | ');
+  return [head, seatText(places)].filter(Boolean).join(' | ');
+}
+
+function seatText(places) {
+  const seats = {};
+  places.forEach(p => {
+    const list = seats[p.where] = seats[p.where] || [];
+    if (p.seat && list.indexOf(p.seat) < 0) list.push(p.seat);
+  });
+  return Object.keys(seats).map(where => {
+    const list = seats[where].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+    return [where, list.length && 'Seat ' + list.join(', ')].filter(Boolean).join(', ');
+  }).filter(Boolean).join('; ');
+}
+
+// The reverse of makeNotes' first line
+function parseNotes(line) {
+  const parts = line.split(' | ');
+  const body = parts[parts.length - 1];
+  const places = [];
+  body.split('; ').forEach(chunk => {
+    const m = chunk.match(/^(?:((?:Car|Row) \w+), )?Seat (\w+(?:, \w+)*)$/);
+    if (m) m[2].split(', ').forEach(seat => places.push({ where: m[1] || '', seat: seat }));
+    else places.push(null);
+  });
+  if (places.indexOf(null) >= 0) return null;
+  return { head: parts.length > 1 ? parts[0] : '', places: places };
+}
+
+// Adds the new seats to a saved event's notes. Returns null when there's nothing to add
+// or the two aren't clearly the same train or screening.
+function addSeats(saved, incoming) {
+  const lines = String(saved || '').split('\n');
+  const old = parseNotes(lines[0]), add = parseNotes(String(incoming || '').split('\n')[0]);
+  if (!old || !add || old.head !== add.head) return null;
+  const merged = [old.head, seatText(old.places.concat(add.places))].filter(Boolean).join(' | ');
+  if (merged === lines[0]) return null;
+  return [merged].concat(lines.slice(1)).join('\n');
 }
 
 function toDraft(t) {
@@ -272,7 +346,7 @@ function toDraft(t) {
   if (!/^\d{2}:\d{2}$/.test(t.startTime)) problems.push('Couldn\'t read the start time.');
   if (isTrain && !/^\d{2}:\d{2}$/.test(t.endTime)) problems.push('Couldn\'t read the arrival time.');
   if (isTrain && (!t.from || !t.to || !t.fromZh)) problems.push('Couldn\'t read the stations.');
-  if (isTrain && (!t.train || !t.car || !t.seat)) problems.push('Couldn\'t read the train, car or seat.');
+  if (isTrain && (t.group || [t]).some(x => !x.train || !x.car || !x.seat)) problems.push('Couldn\'t read the train, car or seat.');
   if (isMovie && (!t.movieTitle || !t.cinema)) problems.push('Couldn\'t read the movie title or cinema.');
 
   const movie = t.englishTitle || stripFormat(t.movieTitle || '');
@@ -429,9 +503,13 @@ function createEvent(d) {
   const summary = { guests: guests, title: d.title, start: d.start, end: d.end, location: d.location,
     details: d.details, reminders: reminders, color: d.color || '', link: link };
 
-  const same = cal.getEvents(start, end).some(ev =>
-    ev.getTitle() === d.title && ev.getStartTime().getTime() === start.getTime());
-  if (same) return Object.assign({ status: 'duplicate' }, summary);
+  const same = cal.getEvents(start, end).filter(ev =>
+    ev.getTitle() === d.title && ev.getStartTime().getTime() === start.getTime())[0];
+  if (same) { // a partner's ticket scanned later only adds its seat
+    const notes = addSeats(same.getDescription(), d.details);
+    if (notes) same.setDescription(notes);
+    return Object.assign({ status: notes ? 'merged' : 'duplicate' }, summary, { details: notes || d.details });
+  }
 
   const options = { location: d.location, description: d.details };
   if (guests.length) Object.assign(options, { guests: guests.join(','), sendInvites: true });

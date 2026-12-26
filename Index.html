@@ -52,14 +52,12 @@
   #drop .btn.primary { min-height: 56px; font-size: 17px; margin-top: 0; }
   #drop .btn svg { width: 22px; height: 22px; }
 
-  #supported ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; list-style: none; margin: 12px 0 0; padding: 0; }
-  #supported li { text-align: center; font-size: 13px; color: var(--muted); }
-  /* square and white in both themes, so every symbol sits on the same background */
-  .logo { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; margin: 0 auto 6px;
-    background: #fff; border: 1px solid var(--line); border-radius: 14px; }
-  .logo span { overflow: hidden; }
-  .logo span img { display: block; max-width: none; }
-  .logo .whole { width: 44px; height: 44px; }
+  #supported h2 { margin-bottom: 0; }
+  #supported dl { display: grid; grid-template-columns: max-content 1fr; gap: 0 14px; margin: 0; }
+  #supported dt, #supported dd { border-top: 2px dashed var(--line); margin: 12px 0 0; padding-top: 12px; }
+  #supported dt { font-size: 13px; line-height: 30px; color: var(--muted); }
+  #supported dd { display: flex; flex-wrap: wrap; gap: 6px; }
+  #supported dd span { background: var(--field); border-radius: 8px; padding: 4px 10px; font-size: 14px; line-height: 22px; }
 
   summary { cursor: pointer; display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 28px; list-style: none; }
   summary::-webkit-details-marker { display: none; }
@@ -107,7 +105,8 @@
   .suggestions button { display: block; width: 100%; text-align: left; padding: 8px 10px; color: var(--text); overflow-wrap: anywhere; }
   .suggestions small { display: block; color: var(--muted); font-weight: 400; }
   .reminder { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
-  .reminder input { width: 72px; }
+  .reminder input { width: 72px; flex: none; }
+  .reminder select { min-width: 0; flex-shrink: 1; }
   .add { padding: 8px 0; min-height: 36px; }
   .add:hover { background: transparent; text-decoration: underline; }
 
@@ -123,6 +122,11 @@
   .value { margin: 10px 0; white-space: pre-line; overflow-wrap: anywhere; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 8px; }
   .actions .primary { flex: 1; }
+  @media (max-width: 359px) {
+    .reminder { gap: 4px; }
+    .reminder input { width: 56px; }
+    .reminder select { padding-left: 6px; padding-right: 2px; font-size: 14px; }
+  }
 </style>
 </head>
 <body>
@@ -131,7 +135,7 @@
 
   <section id="drop" class="card">
     <label class="btn primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>Scan ticket<input type="file" accept="image/*" capture="environment"></label>
-    <label class="btn outline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M4 15v5h16v-5"/></svg>Upload image<input type="file" accept="image/*"></label>
+    <label class="btn outline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M4 15v5h16v-5"/></svg>Upload image<input type="file" accept="image/*" multiple></label>
     <p class="desk">You can also drag or paste an image here.</p>
   </section>
 
@@ -144,15 +148,12 @@
 
   <section id="supported" class="card">
     <h2>Supported Tickets</h2>
-    <ul>
-      <li><span class="logo"><span style="width:44.0px;height:23.6px"><img src="https://www.thsrc.com.tw/Common/assets/img/logo/152_152.png" alt="" referrerpolicy="no-referrer" style="width:59.7px;margin:-18.1px 0 0 -7.9px;"></span></span>THSR</li>
-      <li><span class="logo"><span style="width:44.0px;height:44.0px"><img src="https://www.railway.gov.tw/tra-tip-web/static/images/logo.png" alt="" referrerpolicy="no-referrer" style="width:230.6px;margin:-0.0px 0 0 -0.0px;"></span></span>TRA</li>
-      <li><span class="logo"><span style="width:44.0px;height:31.4px"><img src="https://www.unicornpopcorn.com.tw/ForVsWeb/images/vscinemas_logo.png" alt="" referrerpolicy="no-referrer" style="width:203.2px;margin:-27.2px 0 0 -5.2px;filter:brightness(0)"></span></span>VieShow</li>
-      <li><span class="logo"><span style="width:44.0px;height:27.7px"><img src="https://www.showtimes.com.tw/images/apple-touch-icon.png" alt="" referrerpolicy="no-referrer" style="width:127.7px;margin:-27.7px 0 0 -41.9px;"></span></span>Showtime</li>
-      <li><span class="logo"><span style="width:14.7px;height:44.0px"><img src="https://www.ambassador.com.tw/images/logo@2x.png" alt="" referrerpolicy="no-referrer" style="width:276.0px;margin:-0.0px 0 0 -21.3px;filter:brightness(0)"></span></span>Ambassador</li>
-      <li><span class="logo"><span style="width:44.0px;height:20.3px"><img src="https://waitingr.miramarcinemas.tw/Content/images/miramar-logo.png" alt="" referrerpolicy="no-referrer" style="width:436.9px;margin:-2.1px 0 0 -26.5px;filter:brightness(.72) saturate(3)"></span></span>Miramar</li>
-      <li><span class="logo"><img class="whole" src="https://www.in89cinemax.com/favicon.ico" alt="" referrerpolicy="no-referrer"></span>in89</li>
-    </ul>
+    <dl>
+      <dt>Trains</dt>
+      <dd><span>HSR</span><span>TRA</span></dd>
+      <dt>Cinemas</dt>
+      <dd><span>VieShow</span><span>Showtime</span><span>Ambassador</span><span>Miramar</span><span>in89</span></dd>
+    </dl>
   </section>
 </main>
 
@@ -160,6 +161,7 @@
   const $ = id => document.getElementById(id);
   const out = $('out');
   let busy = false;
+  let queue = [], total = 0, results = []; // drafts waiting for review, events saved so far
   let defaults = [30];
 
   const ICONS = {
@@ -333,31 +335,53 @@
     screen('message', el('div', { className: 'card warn' }, text));
   }
 
+  // One editor after another, then a single success page
+  function next() {
+    if (queue.length) { editor(queue.shift()); scrollTo(0, 0); }
+    else if (results.length) saved(results);
+    else screen('home');
+  }
+
   const fail = err => message(err.message || String(err));
 
-  function handle(file) {
-    if (!file || busy) return;
-    busy = true;
-    screen('loading', el('div', { className: 'card status' }, el('p', {}, 'Reading ticket…'),
-      ...[1, 2, 3].map(() => el('div', { className: 'bone' }))));
+  // Shrinks a photo and returns it as base64 JPEG
+  const shrink = file => new Promise((resolve, reject) => {
     const img = new Image();
-    img.onerror = () => fail(new Error('Could not open that image. Try a JPEG or PNG.'));
+    img.onerror = () => reject(new Error('Could not open that image. Try a JPEG or PNG.'));
     img.onload = () => {
       const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
       const c = el('canvas', { width: img.width * scale, height: img.height * scale });
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(img.src);
-      google.script.run.withSuccessHandler(show).withFailureHandler(fail)
-        .scanTicket(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+      resolve(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
     };
     img.src = URL.createObjectURL(file);
+  });
+
+  function handle(files) {
+    files = [...files];
+    // a drop or paste mid-review would throw away the tickets still waiting
+    if (!files.length || busy || out.querySelector('form')) return;
+    if (files.length > 4) return message('Pick up to 4 photos at a time.');
+    busy = true;
+    queue = [];
+    results = [];
+    screen('loading', el('div', { className: 'card status' }, el('p', {}, files.length > 1 ? 'Reading tickets…' : 'Reading ticket…'),
+      ...[1, 2, 3].map(() => el('div', { className: 'bone' }))));
+    Promise.all(files.map(shrink)).then(images =>
+      google.script.run.withSuccessHandler(show).withFailureHandler(fail).scanTicket(images)).catch(fail);
   }
 
   function show(r) {
     busy = false;
     if (r.status === 'rejected') return message(r.message);
-    if (r.status === 'review') return editor(r.draft);
-    saved(r);
+    if (r.status === 'review') {
+      queue = r.drafts.slice();
+      total = queue.length;
+    } else {
+      results.push(r);
+    }
+    next();
   }
 
   const asDate = v => new Date(v); // local time on the device
@@ -369,36 +393,55 @@
     return n + ' ' + (n === 1 ? u[0].slice(0, -1) : u[0]) + ' before';
   };
 
-  function saved(r) {
-    const card = el('div', { className: 'card' });
+  // One saved event: what it is, its details, and what you can do with it
+  function eventBlock(r, onUndone) {
+    const block = el('div', {});
     const dot = el('div', { className: 'dot' });
     dot.style.background = (COLORS.find(c => c[0] === r.color) || COLORS[0])[2];
-    const head = el('div', { className: 'event-head' }, dot,
-      el('div', {}, el('h3', {}, r.title), el('p', {}, fmtDay(r.start) + ' · ' + fmtTime(r.start) + ' – ' + fmtTime(r.end))));
-    const done = el('h2', { className: 'saved-title' });
-    done.innerHTML = '<span>' + icon('check') + '</span>';
-    done.append(r.status === 'duplicate' ? 'Already in your calendar' : 'Added to your calendar');
-    card.append(done, el('div', { className: 'tear' }), head);
+    block.append(el('div', { className: 'event-head' }, dot,
+      el('div', {}, el('h3', {}, r.title), el('p', {}, fmtDay(r.start) + ' · ' + fmtTime(r.start) + ' – ' + fmtTime(r.end)))));
     if (r.guests && r.guests.length) {
       const label = r.status === 'created' ? 'Invited: ' : 'Not invited, event already exists: ';
-      card.append(row('people', el('div', { className: 'value' }, label + r.guests.join(', '))));
+      block.append(row('people', el('div', { className: 'value' }, label + r.guests.join(', '))));
     }
-    if (r.location) card.append(row('pin', el('div', { className: 'value' }, r.location)));
+    if (r.location) block.append(row('pin', el('div', { className: 'value' }, r.location)));
     if (r.status === 'created' && r.reminders && r.reminders.length)
-      card.append(row('bell', el('div', { className: 'value' }, r.reminders.map(fmtReminder).join('\n'))));
-    if (r.details) card.append(row('notes', el('div', { className: 'value' }, r.details)));
+      block.append(row('bell', el('div', { className: 'value' }, r.reminders.map(fmtReminder).join('\n'))));
+    if (r.details) block.append(row('notes', el('div', { className: 'value' }, r.details)));
 
     const actions = el('div', { className: 'actions' });
     if (r.id && !(r.guests && r.guests.length)) {
       const undo = el('button', { type: 'button', textContent: 'Undo' });
       undo.onclick = () => {
         undo.disabled = true;
-        google.script.run.withSuccessHandler(() => message('Event removed.')).withFailureHandler(fail).undoEvent(r.id);
+        google.script.run.withSuccessHandler(onUndone)
+          .withFailureHandler(e => { undo.disabled = false; alert(e.message); }).undoEvent(r.id);
       };
       actions.append(undo);
     }
     actions.append(el('a', { className: 'btn primary', href: r.link, textContent: 'Open in Calendar' }));
-    card.append(actions);
+    block.append(actions);
+    return block;
+  }
+
+  const STATUS = { created: 'Added to your calendar', duplicate: 'Already in your calendar', merged: 'Seat added to your event' };
+
+  function saved(list) {
+    const card = el('div', { className: 'card' });
+    const one = list.length === 1;
+    const done = el('h2', { className: 'saved-title' });
+    done.innerHTML = '<span>' + icon('check') + '</span>';
+    done.append(one ? STATUS[list[0].status]
+      : list.every(r => r.status === 'created') ? list.length + ' events added to your calendar' : 'Your calendar is up to date');
+    card.append(done);
+    list.forEach(r => {
+      const block = eventBlock(r, () => {
+        if (one) message('Event removed.');
+        else block.replaceChildren(el('p', { className: 'note' }, 'Removed: ' + r.title));
+      });
+      if (!one && r.status !== 'created') block.prepend(el('p', { className: 'note' }, STATUS[r.status]));
+      card.append(el('div', { className: 'tear' }), block);
+    });
     const more = el('button', { type: 'button', className: 'more', textContent: 'Add more' });
     more.onclick = () => screen('home');
     screen('saved', card, more);
@@ -409,10 +452,11 @@
     const form = el('form', { className: 'card' });
     const close = el('button', { type: 'button', className: 'icon-btn', ariaLabel: 'Discard' });
     close.innerHTML = icon('close');
-    close.onclick = () => screen('home');
+    close.onclick = next;
     const save = el('button', { className: 'primary', textContent: 'Save' });
     form.append(el('div', { className: 'bar' }, close, save));
 
+    if (total > 1) form.append(el('p', { className: 'note' }, 'Ticket ' + (total - queue.length) + ' of ' + total));
     const title = growing({ id: 'title', className: 'wide', value: d.title, placeholder: 'Add title', required: true, ariaLabel: 'Title' });
     form.append(title);
     const lines = d.problems.map(p => el('p', {}, p));
@@ -494,7 +538,7 @@
       if (d.needsRuntime && !runtime) { summary.textContent = 'Pick a runtime first'; summary.className = 'note warn'; return; }
       const guests = guestList.read();
       if (!guests) return;
-      save.disabled = true;
+      save.disabled = close.disabled = true;
       const event = {
         guests: guests,
         kind: d.kind,
@@ -507,7 +551,7 @@
         reminders: readReminders()
       };
       google.script.run.withSuccessHandler(show)
-        .withFailureHandler(err => { save.disabled = false; alert(err.message); })
+        .withFailureHandler(err => { save.disabled = close.disabled = false; alert(err.message); })
         .createEvent(event);
     };
     screen('editor', form);
@@ -516,11 +560,11 @@
   }
 
   document.querySelectorAll('input[type=file]').forEach(i =>
-    i.onchange = () => { handle(i.files[0]); i.value = ''; });
+    i.onchange = () => { handle(i.files); i.value = ''; });
   document.ondragover = e => { e.preventDefault(); document.body.classList.add('drag'); };
   document.ondragleave = () => document.body.classList.remove('drag');
-  document.ondrop = e => { e.preventDefault(); document.body.classList.remove('drag'); handle(e.dataTransfer.files[0]); };
-  document.onpaste = e => handle([...e.clipboardData.files][0]);
+  document.ondrop = e => { e.preventDefault(); document.body.classList.remove('drag'); handle(e.dataTransfer.files); };
+  document.onpaste = e => handle(e.clipboardData.files);
   showDefaults(defaults);
   google.script.run.withSuccessHandler(showDefaults).getReminders();
 </script>
