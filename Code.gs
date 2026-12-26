@@ -369,7 +369,7 @@ function toDraft(t) {
   if (isMovie) {
     if (/\p{Script=Han}/u.test(movie)) problems.push('Please enter the English title.');
     else if (t.unsure) problems.push('Please check the English title.');
-    if (!t.runtime) problems.push('Please select runtime to create end time.');
+    problems.push('Please select runtime to create end time.');
   }
 
   let start = '', end = '';
@@ -377,9 +377,7 @@ function toDraft(t) {
     start = t.date + 'T' + t.startTime;
     const s = toDate(start);
     let e;
-    if (isMovie) {
-      if (t.runtime) e = new Date(s.getTime() + t.runtime * 60000);
-    } else if (t.endTime) {
+    if (!isMovie && t.endTime) { // a movie ends when the chosen runtime says
       e = toDate(t.date + 'T' + t.endTime);
       if (e <= s) e = new Date(e.getTime() + 86400000); // arrives after midnight
     }
@@ -392,12 +390,12 @@ function toDraft(t) {
     }
   }
   return { kind: t.type, title: title, location: location, start: start, end: end, details: isMovie || isTrain ? makeNotes(t) : '',
-    needsRuntime: isMovie && !t.runtime, problems: problems };
+    needsRuntime: isMovie, problems: problems };
 }
 
-// VieShow gives title and runtime. Wikipedia is the backup for the title only.
+// English title from VieShow, with Wikipedia as the backup. The runtime is picked in the editor.
 function findFilm(title) {
-  let film = null, runtime = 0;
+  let film = null;
   try {
     const cache = CacheService.getScriptCache();
     const saved = cache.get('FILMS');
@@ -407,13 +405,10 @@ function findFilm(title) {
       if (films.length) cache.put('FILMS', JSON.stringify(films), 6 * 3600);
       film = matchFilm(title, films);
     }
-    if (film) runtime = parseRuntime(UrlFetchApp.fetch(VIESHOW + 'detail.aspx?id=' + film.id).getContentText());
   } catch (e) {
     console.warn('VieShow: ' + e);
   }
-  const found = film && film.english ? { englishTitle: titleCase(film.english) } : wikipediaTitle(title);
-  if (runtime) found.runtime = runtime;
-  return found;
+  return film && film.english ? { englishTitle: titleCase(film.english) } : wikipediaTitle(title);
 }
 
 function fetchFilms() {
@@ -456,7 +451,7 @@ function normalize(s) {
 }
 
 // Matches the Chinese or English title. Only format labels may be left over,
-// so a sequel never picks up the original's runtime.
+// so a sequel never picks up the original's title.
 function matchFilm(title, films) {
   const wanted = normalize(title);
   const labels = /^(imax|4dx|3d|2d|gc|muvie|atmos|titan|數位|中文版|英文版|日文版|版)*$/;
@@ -480,11 +475,6 @@ function titleCase(s) {
     .replace(/(^|[\s\-(:：])(\p{L})/gu, (m, before, letter) => before + letter.toUpperCase())
     .replace(/(?<=[^:：] )(A|An|And|Of|The|In|On|To|For)(?= )/g, w => w.toLowerCase())
     .replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix)\b/g, w => w.toUpperCase());
-}
-
-function parseRuntime(html) {
-  const m = html.match(/片長：\s*<\/td>\s*<td>\s*(\d+)\s*時\s*(\d+)\s*分/);
-  return m ? Number(m[1]) * 60 + Number(m[2]) : 0;
 }
 
 // Taiwan has no daylight saving, so +08:00 is safe

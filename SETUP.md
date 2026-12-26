@@ -1,28 +1,24 @@
 # Setting up Stubcal
 
-This takes about 10 minutes on a computer. See the [README](README.md) for what Stubcal does.
+## Introduction
 
-> [!NOTE]
-> Does not support non-reserved tickets.
-
-## What it reads
-
-| Ticket | Event title | Notes |
-| --- | --- | --- |
-| TRA (台鐵), reserved | `[TRA] Songshan > Hualien` | `Puyuma No. 228 \| Car 4, Seat 27` |
-| HSR (高鐵), reserved | `[HSR] Taipei > Chiayi` | `No. 825 \| Car 7, Seat 15D` |
-| Cinema (see below) | `[Movie] Spirited Away` | `Studio 5 \| Seat F7` |
-
-Cinema tickets: VieShow (威秀), Showtime (秀泰), Ambassador (國賓), Miramar (美麗華) and in89 (豪華). Stubcal has only been built around VieShow so far among these, so check the first ticket from the others carefully. A numbered seat row is written as `Row 10, Seat 5`.
-
-You can also edit the color, location, reminders and guests before saving.
-
-## Before you start
+Setup takes about 10 minutes on a computer. You need:
 
 - A Google account
 - A Gemini API key (you'll get one in step 3)
-- A computer for setup, about 10 minutes
-- You must be 18 or older to use the Gemini API
+- To be 18 or older, which the Gemini API requires
+
+### Permissions
+
+| Permission | Why |
+| --- | --- |
+| Calendar | Create the event, check for duplicates, undo |
+| Connect to an external service | Gemini, the VieShow website, Wikipedia |
+| Contacts and other contacts (read only) | Suggest guests as you type |
+
+### Privacy
+
+Your ticket photo is sent to Google's Gemini API to be read. On the free tier, Google may use what you send to improve its products, and human reviewers may see it. See the [Gemini API terms](https://ai.google.dev/gemini-api/terms). Turn on billing if that matters to you.
 
 ## Setup
 
@@ -63,47 +59,24 @@ Keep the key there. Don't paste it into the code or commit it to GitHub.
 
 ### 5. Put it on your phone
 
-Open the URL on your phone, signed in to the same Google account. Then use **Add to Home Screen** from the browser's share menu (iPhone) or ⋮ menu (Android).
+Save the URL once so you don't have to keep a tab open or copy the link again. On your phone, stay signed in to the same Google account.
 
-## Using it
+**iPhone, with the Stubcal icon**
 
-<img src="docs/home.png" width="260" alt="Home screen with Scan ticket and Upload image buttons and the supported tickets">
+1. Save [docs/icon.png](docs/icon.png) to your Photos.
+2. In the **Shortcuts** app, tap **+**, add the **Open URLs** action and paste your web app URL.
+3. Name the shortcut **Stubcal**.
+4. Open the shortcut's menu and choose **Add to Home Screen**. Tap the icon next to the name, pick the photo from step 1, then tap **Add**.
 
-1. Tap **Scan ticket** to use the camera, or **Upload image** for a saved photo. On a computer you can also drag or paste an image.
-2. Check the event. A yellow box points out anything that needs attention.
+To open it without finding the icon, you can also assign the shortcut to **Back Tap** (Settings > Accessibility > Touch) or to the **Action button**, on iPhones that have them.
 
-   For several tickets, lay them side by side without overlapping, or upload up to 4 photos at once. Tickets that differ only by seat become one event with every seat in the notes. Other tickets are reviewed one after another, followed by one summary of everything saved. The X skips a ticket, and each event is saved as soon as you tap Save. Saving a second seat for an event already in your calendar adds it to that event's notes.
+**Android**
 
-   <img src="docs/multi.png" width="240" alt="Summary of two train tickets saved together, two seats each">
+Open the URL in Chrome, tap **⋮**, then **Add to Home screen**.
 
-3. For movies with no listed runtime, pick one so the event gets an end time.
-4. Tap **Save**.
+**Computer**
 
-| Train ticket | Movie ticket without a runtime | After saving |
-| :---: | :---: | :---: |
-| <img src="docs/review-hsr.png" width="240" alt="Event editor for an HSR ticket"> | <img src="docs/movie.png" width="240" alt="Event editor with a warning and runtime choices"> | <img src="docs/saved.png" width="240" alt="Confirmation that the event was added"> |
-
-The screenshots use sample data.
-
-## Permissions
-
-| Permission | Why |
-| --- | --- |
-| Calendar | Create the event, check for duplicates, undo |
-| Connect to an external service | Gemini, the VieShow website, Wikipedia |
-| Contacts and other contacts (read only) | Suggest guests as you type |
-
-## Privacy
-
-Your ticket photo is sent to Google's Gemini API to be read. On the free tier, Google may use what you send to improve its products, and human reviewers may see it. See the [Gemini API terms](https://ai.google.dev/gemini-api/terms). Turn on billing if that matters to you.
-
-## Limitations
-
-- Does not support non-reserved tickets.
-- English addresses are saved for branches of the five cinema chains in `CINEMAS` in `Code.gs`. They were not all compared with Google Maps. For a missing or wrong one, edit the location or the list.
-- Smaller TRA stations are spelled however Gemini reads them.
-- English movie titles and runtimes depend on the VieShow site and Wikipedia for every chain, so check them.
-- Times are Taipei time.
+Bookmark the URL, or create a shortcut from Chrome's menu.
 
 ## Updating
 

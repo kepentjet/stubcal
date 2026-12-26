@@ -36,7 +36,7 @@ Ask:
 | 3 | Replace `Code.gs` and `appsscript.json`; add an HTML file named `Index` and paste `Index.html`; save | Three files, no save errors |
 | 4 | Person creates a key at aistudio.google.com/apikey and adds script property `GEMINI_API_KEY` | Property name matches exactly |
 | 5 | Deploy > New deployment > Web app, Me, Only myself; person authorizes all permissions | A URL ending in `/exec` |
-| 6 | Person opens the URL on their phone and adds it to the Home Screen | Page shows "Scan ticket" |
+| 6 | Person adds the URL to their phone's Home Screen (see step 5 of `SETUP.md`) | Page shows "Scan ticket" |
 | 7 | Person scans a real reserved ticket and reviews the event before saving | Event appears in Google Calendar |
 
 If you can control a browser, you may do steps 1 to 3 with the person's permission. Ask before deploying.

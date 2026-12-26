@@ -9,29 +9,51 @@
   <img src="docs/badges/gemini.svg" alt="Google Gemini">
 </p>
 
-A ticket-to-calendar web app for physical Taiwanese tickets, built on Google Apps Script.
+## Introduction
 
-Photograph your paper ticket, check the details, and save it to Google Calendar. Stubcal currently supports HSR (高鐵) and TRA (台鐵) train tickets, and cinema tickets from VieShow (威秀), Showtime (秀泰), Ambassador (國賓), Miramar (美麗華) and in89 (豪華).
+Stubcal turns your paper tickets into Google Calendar events. Take a photo, check the details, and save.
 
-Traveling with someone? Stubcal reads several tickets at once, from one photo or up to 4. Tickets that differ only by seat become one event that lists every seat. Different trips or screenings are checked one after another, with one summary at the end.
+**You set it up yourself.** It's a private tool that runs in your own Google account, with your own Gemini API key. [SETUP.md](SETUP.md) takes about 10 minutes.
 
-Stubcal is a private tool that you set up yourself. It runs in your own Google account with your own Gemini API key.
+### Supported tickets
 
-| Scan | Check | Saved | Several at once |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/home.png" width="200" alt="Home screen with Scan ticket and Upload image buttons and the supported tickets"> | <img src="docs/review.png" width="200" alt="Event editor filled in from a TRA ticket"> | <img src="docs/saved.png" width="200" alt="Confirmation that the event was added"> | <img src="docs/multi.png" width="200" alt="Summary of two train tickets saved together, two seats each"> |
+| Type | Event title format | Notes format |
+| --- | --- | --- |
+| HSR (高鐵), reserved seats | `[HSR] From > To`<br>e.g. `[HSR] Taipei > Chiayi` | `No. [Train] \| Car [Car], Seat [Seat]`<br>e.g. `No. 825 \| Car 7, Seat 15D` |
+| TRA (台鐵), reserved seats | `[TRA] From > To`<br>e.g. `[TRA] Songshan > Hualien` | `[Train name] No. [Train] \| Car [Car], Seat [Seat]`<br>e.g. `Puyuma No. 228 \| Car 4, Seat 27` |
+| Movies: VieShow (威秀), Showtime (秀泰), Ambassador (國賓), Miramar (美麗華), in89 (豪華) | `[Movie] English title`<br>e.g. `[Movie] Spirited Away` | `Studio [Hall] \| Seat [Row][Number]`<br>e.g. `Studio 5 \| Seat F7` |
+
+## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/steps-dark.png">
+  <img src="docs/steps.png" alt="Four steps with screenshots: snap your tickets, Gemini reads it, you edit the details and add guests, and the event is saved to Google Calendar" width="100%">
+</picture>
 
 The screenshots use sample data.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/flow-dark.png">
-  <img src="docs/flow.png" alt="Photograph one or more tickets, Gemini reads them, you check the details, and they are saved to Google Calendar" width="100%">
-</picture>
+### How to use Stubcal
+
+1. Tap **Scan ticket** to use your camera, or **Upload image** to pick a photo. On a computer, you can also drag or paste one.
+2. Check the details. A yellow box shows anything you need to fix. You can also change the color, location, reminders and guests.
+3. For a movie, pick how long it runs, so the event gets an end time.
+4. Tap **Save**.
+5. Have more than one ticket? Put them all in one photo, or upload up to 4 photos. Two seats on the same train or show go into one event.
+   - In one photo, lay the tickets side by side without overlapping.
+   - Different trips or shows are edited one at a time, and you see them all at the end.
+   - Tap **X** to skip a ticket.
+   - Each event is saved as soon as you tap **Save**.
+   - If you scan the second seat later, it's added to the event you already have.
 
 ## Limitations
 
-- Does not support non-reserved tickets.
-- Of the cinemas, only VieShow has had much testing. Check tickets from Showtime, Ambassador, Miramar and in89 carefully.
+- Non-reserved train tickets aren't supported.
+- Of the cinemas, only VieShow has had much testing. Check tickets from the others carefully.
+- You pick the runtime for every movie.
+- English movie titles come from VieShow and Wikipedia, so check them.
+- Some cinema addresses haven't been compared with Google Maps.
+- Smaller TRA station names may be spelled differently.
+- All times are Taipei time.
 
 ## Get started
 
