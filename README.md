@@ -11,7 +11,7 @@ Stubcal is a private tool that you set up yourself. It runs in your own Google a
 
 | Scan | Check | Saved |
 | :---: | :---: | :---: |
-| <img src="docs/home.png" width="240" alt="Home screen with Scan ticket and Choose image buttons"> | <img src="docs/review.png" width="240" alt="Event editor filled in from an HSR ticket"> | <img src="docs/saved.png" width="240" alt="Confirmation that the event was added"> |
+| <img src="docs/home.png" width="240" alt="Home screen with Scan ticket and Choose image buttons"> | <img src="docs/review.png" width="240" alt="Event editor filled in from a TRA ticket"> | <img src="docs/saved.png" width="240" alt="Confirmation that the event was added"> |
 
 The screenshots use sample data.
 

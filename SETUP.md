@@ -9,9 +9,9 @@ This takes about 10 minutes on a computer. See the [README](README.md) for what 
 
 | Ticket | Event title | Notes |
 | --- | --- | --- |
-| TRA (台鐵), reserved | `[TRA] Banqiao > Hsinchu` | `Tze-Chiang No. 115 \| Car 9, Seat 10` |
-| HSR (高鐵), reserved | `[HSR] Banqiao > Taichung` | `No. 1631 \| Car 1, Seat 12B` |
-| VieShow (威秀) cinema | `[Movie] English title` | `Studio 8 \| Seat K12` |
+| TRA (台鐵), reserved | `[TRA] Songshan > Hualien` | `Puyuma No. 228 \| Car 4, Seat 27` |
+| HSR (高鐵), reserved | `[HSR] Taipei > Chiayi` | `No. 825 \| Car 7, Seat 15D` |
+| VieShow (威秀) cinema | `[Movie] Spirited Away` | `Studio 5 \| Seat F7` |
 
 You can also edit the color, location, reminders and guests before saving.
 
@@ -74,7 +74,7 @@ Open the URL on your phone, signed in to the same Google account. Then use **Add
 
 | Train ticket | Movie ticket without a runtime | After saving |
 | :---: | :---: | :---: |
-| <img src="docs/review.png" width="240" alt="Event editor for an HSR ticket"> | <img src="docs/movie.png" width="240" alt="Event editor with a warning and runtime choices"> | <img src="docs/saved.png" width="240" alt="Confirmation that the event was added"> |
+| <img src="docs/review-hsr.png" width="240" alt="Event editor for an HSR ticket"> | <img src="docs/movie.png" width="240" alt="Event editor with a warning and runtime choices"> | <img src="docs/saved.png" width="240" alt="Confirmation that the event was added"> |
 
 The screenshots use sample data.
 
