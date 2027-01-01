@@ -31,15 +31,13 @@ Ask:
 
 | Step | Action | Check |
 | --- | --- | --- |
-| 1 | New project at script.google.com, named Stubcal | Editor shows `Code.gs` |
-| 2 | Project Settings: show the `appsscript.json` manifest | The file appears in the editor |
-| 3 | Replace `Code.gs` and `appsscript.json`; add an HTML file named `Index` and paste `Index.html`; save | Three files, no save errors |
-| 4 | Person creates a key at aistudio.google.com/apikey and adds script property `GEMINI_API_KEY` | Property name matches exactly |
-| 5 | Deploy > New deployment > Web app, Me, Only myself; person authorizes all permissions | A URL ending in `/exec` |
-| 6 | Person adds the URL to their phone's Home Screen (see step 5 of `SETUP.md`) | Page shows "Scan ticket" |
-| 7 | Person scans a real reserved ticket and reviews the event before saving | Event appears in Google Calendar |
+| 1 | Open the [Stubcal template](https://script.google.com/home/projects/10CvMq6ouf2AjegZuo5na4xjADbjyKna6l8bglmmSER5-HrXLKn-2I6Vi), click **Make a copy** on the Overview page, rename the copy Stubcal | The copy has `Code.gs`, `Index.html` and `appsscript.json` |
+| 2 | Person creates a key at aistudio.google.com/apikey and adds script property `GEMINI_API_KEY` | Property name matches exactly |
+| 3 | Deploy > New deployment > Web app, Me, Only myself; person authorizes all permissions | A URL ending in `/exec` |
+| 4 | Person adds the URL to their phone's Home Screen (see step 4 of `SETUP.md`) | Page shows "Scan ticket" |
+| 5 | Person scans a real reserved ticket and reviews the event before saving | Event appears in Google Calendar |
 
-If you can control a browser, you may do steps 1 to 3 with the person's permission. Ask before deploying.
+If you can control a browser, you may do step 1 with the person's permission. Ask before deploying.
 
 ## Path B: clasp (if the person is comfortable with a terminal)
 
@@ -51,7 +49,7 @@ Needs Node.js 22 or later and a clone of this repository.
 4. In the repo folder: `clasp create-script --type standalone --title Stubcal`
 5. Check `git status`. If `appsscript.json` was overwritten, restore it with `git checkout appsscript.json`.
 6. `clasp push -f` (`-f` overwrites the remote manifest)
-7. Continue from step 4 of Path A in the browser.
+7. Continue from step 2 of Path A in the browser.
 
 `.clasp.json` identifies the person's own project. Don't commit it.
 

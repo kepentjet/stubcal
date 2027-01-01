@@ -5,7 +5,7 @@
 Setup takes about 10 minutes on a computer. You need:
 
 - A Google account
-- A Gemini API key (you'll get one in step 3)
+- A Gemini API key (you'll get one in step 2)
 - To be 18 or older, which the Gemini API requires
 
 ### Permissions
@@ -22,25 +22,13 @@ Your ticket photo is sent to Google's Gemini API to be read. On the free tier, G
 
 ## Setup
 
-### 1. Create the project
+### 1. Copy the project
 
-1. Go to [script.google.com](https://script.google.com) and click **New project**.
-2. Click "Untitled project" at the top and rename it **Stubcal**.
-3. Open **Project Settings** (gear icon) and tick **Show "appsscript.json" manifest file in editor**.
+1. Open the [Stubcal template](https://script.google.com/home/projects/10CvMq6ouf2AjegZuo5na4xjADbjyKna6l8bglmmSER5-HrXLKn-2I6Vi) while signed in to your Google account.
+2. On the **Overview** page, click **Make a copy** (the two-pages icon).
+3. In your copy, click the title and rename it **Stubcal**.
 
-### 2. Add the three files
-
-Go back to **Editor** (`< >` icon). For each file, copy its full contents from this repository and replace whatever is there.
-
-| File in this repo | In Apps Script |
-| --- | --- |
-| `Code.gs` | `Code.gs` (already exists) |
-| `appsscript.json` | `appsscript.json` (visible after step 1) |
-| `Index.html` | Click **+** > **HTML** and name it exactly `Index` |
-
-Click **Save** (disk icon).
-
-### 3. Add your Gemini key
+### 2. Add your Gemini key
 
 1. Go to [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and create an API key.
 2. In Apps Script, open **Project Settings** and scroll to **Script properties**.
@@ -48,7 +36,7 @@ Click **Save** (disk icon).
 
 Keep the key there. Don't paste it into the code or commit it to GitHub.
 
-### 4. Deploy
+### 3. Deploy
 
 1. Click **Deploy** > **New deployment**.
 2. Click the gear next to "Select type" and choose **Web app**.
@@ -57,7 +45,7 @@ Keep the key there. Don't paste it into the code or commit it to GitHub.
 5. Google will warn that the app isn't verified. That's because it's your own unpublished script. Click **Advanced** > **Go to Stubcal (unsafe)**.
 6. Allow all the permissions, then copy the **Web app URL** (it ends in `/exec`).
 
-### 5. Put it on your phone
+### 4. Put it on your phone
 
 Save the URL once so you don't have to keep a tab open or copy the link again. On your phone, stay signed in to the same Google account.
 
@@ -80,13 +68,13 @@ Bookmark the URL, or create a shortcut from Chrome's menu.
 
 ## Updating
 
-Paste in the new files, save, then **Deploy** > **Manage deployments** > pencil icon > **Version: New version** > **Deploy**. The URL stays the same. **New deployment** would give you a new URL.
+Your copy doesn't update by itself. Paste the new `Code.gs`, `Index.html` and `appsscript.json` from this repository into it (to see `appsscript.json`, open **Project Settings** and tick **Show "appsscript.json" manifest file in editor**), save, then **Deploy** > **Manage deployments** > pencil icon > **Version: New version** > **Deploy**. The URL stays the same. **New deployment** would give you a new URL.
 
 ## Troubleshooting
 
 | Problem | Fix |
 | --- | --- |
-| "Add GEMINI_API_KEY..." | The script property is missing or misspelled (step 3). |
+| "Add GEMINI_API_KEY..." | The script property is missing or misspelled (step 2). |
 | "Gemini is busy or out of quota" | Wait a minute and try again. |
 | Google says it can't open the file | Your browser is probably using a different Google account. Sign in to only the one that owns the script, or use a private window. |
 | Changes don't show up | Deploy a new version (see Updating). |
