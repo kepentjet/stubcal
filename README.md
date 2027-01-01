@@ -37,9 +37,52 @@ Notes on the Gemini API key:
 
 ## Use
 
-1. Tap **Scan ticket** or **Upload image**.
-2. Check the details and add guests. For a movie, also pick how long it runs.
-3. Tap **Save**.
+Stubcal works best on a phone or tablet.
+
+1. Tap **Scan ticket** to take a photo, or **Upload image** to use one you already have.<br><img src="docs/use/1.png" width="300" alt="Tap Scan ticket to take a photo, or Upload image to use one you already have.">
+
+Then follow the steps for your ticket.
+
+<details>
+<summary><b>Movie ticket</b></summary>
+
+2. Check that the title, date and time match your ticket.<br><img src="docs/use/movie-check.png" width="300" alt="Check that the title, date and time match your ticket.">
+
+3. Tap how long the movie runs.<br><img src="docs/use/movie-runtime.png" width="300" alt="Tap how long the movie runs.">
+
+4. To invite someone, type their name or email and tap them.<br><img src="docs/use/movie-guest.png" width="300" alt="To invite someone, type their name or email and tap them.">
+
+5. Tap **Save**, which reads **Save and invite** once you've added a guest.<br><img src="docs/use/movie-save.png" width="300" alt="Tap Save, which reads Save and invite once you've added a guest.">
+
+6. Tap **Open in Calendar** to see your event.<br><img src="docs/use/movie-open.png" width="300" alt="Tap Open in Calendar to see your event.">
+
+</details>
+
+<details>
+<summary><b>HSR ticket</b></summary>
+
+2. Check that the title, date and time match your ticket.<br><img src="docs/use/hsr-check.png" width="300" alt="Check that the title, date and time match your ticket.">
+
+3. To invite someone, type their name or email and tap them.<br><img src="docs/use/hsr-guest.png" width="300" alt="To invite someone, type their name or email and tap them.">
+
+4. Tap **Save**, which reads **Save and invite** once you've added a guest.<br><img src="docs/use/hsr-save.png" width="300" alt="Tap Save, which reads Save and invite once you've added a guest.">
+
+5. Tap **Open in Calendar** to see your event.<br><img src="docs/use/hsr-open.png" width="300" alt="Tap Open in Calendar to see your event.">
+
+</details>
+
+<details>
+<summary><b>TRA ticket</b></summary>
+
+2. Check that the title, date and time match your ticket.<br><img src="docs/use/tra-check.png" width="300" alt="Check that the title, date and time match your ticket.">
+
+3. To invite someone, type their name or email and tap them.<br><img src="docs/use/tra-guest.png" width="300" alt="To invite someone, type their name or email and tap them.">
+
+4. Tap **Save**, which reads **Save and invite** once you've added a guest.<br><img src="docs/use/tra-save.png" width="300" alt="Tap Save, which reads Save and invite once you've added a guest.">
+
+5. Tap **Open in Calendar** to see your event.<br><img src="docs/use/tra-open.png" width="300" alt="Tap Open in Calendar to see your event.">
+
+</details>
 
 You can scan several tickets in one photo (side by side, not overlapping) or upload up to 4 photos. Seats on the same train or show go into one event, even if you scan them later.
 
