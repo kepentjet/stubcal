@@ -9,60 +9,53 @@
   <img src="docs/badges/gemini.svg" alt="Google Gemini">
 </p>
 
-## Introduction
-
-Stubcal turns your paper tickets into Google Calendar events. Take a photo, check the details, and save.
-
-**You set it up yourself.** It's a private tool that runs in your own Google account, with your own Gemini API key. [SETUP.md](SETUP.md) takes about 10 minutes.
-
-### Supported tickets
-
-| Type | Event title format | Notes format |
-| --- | --- | --- |
-| HSR (高鐵), reserved seats | `[HSR] From > To`<br>e.g. `[HSR] Taipei > Chiayi` | `No. [Train] \| Car [Car], Seat [Seat]`<br>e.g. `No. 825 \| Car 7, Seat 15D` |
-| TRA (台鐵), reserved seats | `[TRA] From > To`<br>e.g. `[TRA] Songshan > Hualien` | `[Train name] No. [Train] \| Car [Car], Seat [Seat]`<br>e.g. `Puyuma No. 228 \| Car 4, Seat 27` |
-| Movies: VieShow (威秀), Showtime (秀泰), Ambassador (國賓), Miramar (美麗華), in89 (豪華) | `[Movie] English title`<br>e.g. `[Movie] Spirited Away` | `Studio [Hall] \| Seat [Row][Number]`<br>e.g. `Studio 5 \| Seat F7` |
-
-## How it works
+Stubcal turns a photo of a paper train or movie ticket from Taiwan into a Google Calendar event. It runs in your own Google account, so you set up your own copy.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/steps-dark.png">
   <img src="docs/steps.png" alt="Four steps with screenshots: snap your tickets, Gemini reads it, you edit the details and add guests, and the event is saved to Google Calendar" width="100%">
 </picture>
 
-The screenshots use sample data.
+## Set up
 
-### How to use Stubcal
+You need a computer, a Google account and about 10 minutes. The Gemini API also requires you to be 18 or older.
 
-1. Tap **Scan ticket** to use your camera, or **Upload image** to pick a photo. On a computer, you can also drag or paste one.
-2. Check the details. A yellow box shows anything you need to fix. You can also change the color, location, reminders and guests.
-3. For a movie, pick how long it runs, so the event gets an end time.
-4. Tap **Save**.
-5. Have more than one ticket? Put them all in one photo, or upload up to 4 photos. Two seats on the same train or show go into one event.
-   - In one photo, lay the tickets side by side without overlapping.
-   - Different trips or shows are edited one at a time, and you see them all at the end.
-   - Tap **X** to skip a ticket.
-   - Each event is saved as soon as you tap **Save**.
-   - If you scan the second seat later, it's added to the event you already have.
+1. Open the [Stubcal template](https://script.google.com/home/projects/10CvMq6ouf2AjegZuo5na4xjADbjyKna6l8bglmmSER5-HrXLKn-2I6Vi) and click **Make a copy**.
+2. Get a [Gemini API key](https://aistudio.google.com/apikey) and save it in your copy as the script property `GEMINI_API_KEY`.
+3. Deploy your copy as a web app that only you can access.
+4. Open the web app URL on your phone and add it to your Home Screen.
+
+[SETUP.md](SETUP.md) walks through each step. If you'd like an AI assistant to guide you, point it at [AGENTS.md](AGENTS.md).
+
+> On the free Gemini tier, Google may use your ticket photos to improve its products, and people may review them. Turn on billing if that matters to you.
+
+## Use
+
+1. Tap **Scan ticket** or **Upload image**.
+2. Check the details and add guests. For a movie, also pick how long it runs.
+3. Tap **Save**.
+
+You can scan several tickets in one photo (side by side, not overlapping) or upload up to 4 photos. Seats on the same train or show go into one event, even if you scan them later.
+
+## Supported tickets
+
+| Ticket | Event title | Event notes |
+| --- | --- | --- |
+| HSR (高鐵), reserved seats | `[HSR] Taipei > Chiayi` | `No. 825 \| Car 7, Seat 15D` |
+| TRA (台鐵), reserved seats | `[TRA] Songshan > Hualien` | `Puyuma No. 228 \| Car 4, Seat 27` |
+| VieShow (威秀), Showtime (秀泰), Ambassador (國賓), Miramar (美麗華), in89 (豪華) | `[Movie] Spirited Away` | `Studio 5 \| Seat F7` |
 
 ## Limitations
 
 - Non-reserved train tickets aren't supported.
-- Of the cinemas, only VieShow has had much testing. Check tickets from the others carefully.
-- You pick the runtime for every movie.
-- English movie titles come from VieShow and Wikipedia, so check them.
-- Some cinema addresses haven't been compared with Google Maps.
-- Smaller TRA station names may be spelled differently.
+- VieShow is the only cinema with much testing. Check tickets from the others carefully.
+- Check English movie titles, smaller TRA station names and cinema addresses, which may be off.
 - All times are Taipei time.
 
-## Get started
+## Contributing
 
-- [SETUP.md](SETUP.md) has the step-by-step instructions.
-- [AGENTS.md](AGENTS.md) is for an AI assistant helping you set it up.
-- [CONTRIBUTING.md](CONTRIBUTING.md) explains how to add a new kind of ticket.
+New ticket types and test reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE). Change your own copy however you like.
-
-Stubcal is a personal project and isn't affiliated with Taiwan Railway, Taiwan High Speed Rail or any of these cinema chains. Their names are their own trademarks.
+[MIT](LICENSE). Stubcal is a personal project and isn't affiliated with Taiwan Railway, Taiwan High Speed Rail or any of these cinema chains. Their names are their own trademarks.
