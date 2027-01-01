@@ -18,12 +18,14 @@ Stubcal turns a photo of a paper train or movie ticket from Taiwan into a Google
 
 ## Set up
 
-You need a computer, a Google account and about 10 minutes. The Gemini API also requires you to be 18 or older.
+You need a computer, a Google account and about 10 minutes.
 
 1. Open the [Stubcal template](https://script.google.com/home/projects/10CvMq6ouf2AjegZuo5na4xjADbjyKna6l8bglmmSER5-HrXLKn-2I6Vi) and click **Make a copy**.
 2. Get a [Gemini API key](https://aistudio.google.com/apikey) and save it in your copy as the script property `GEMINI_API_KEY`.
 3. Deploy your copy as a web app that only you can access.
 4. Open the web app URL on your phone and add it to your Home Screen.
+
+The Gemini API requires you to be 18 or older.
 
 [SETUP.md](SETUP.md) walks through each step. If you'd like an AI assistant to guide you, point it at [AGENTS.md](AGENTS.md).
 
