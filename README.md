@@ -84,7 +84,15 @@ Then follow the steps for your ticket.
 
 </details>
 
-You can scan several tickets in one photo (side by side, not overlapping) or upload up to 4 photos. Seats on the same train or show go into one event, even if you scan them later.
+## Multi-ticket handling
+
+Scan several tickets in one photo (side by side, not overlapping) or upload up to 4 photos.
+
+| | When | What happens |
+| --- | --- | --- |
+| <img src="docs/multi/merge.svg" width="40" alt=""> | Tickets are for the same trip or show | They become one event that lists every seat. |
+| <img src="docs/multi/later.svg" width="40" alt=""> | Another seat is scanned later | It is added to the event already saved. |
+| <img src="docs/multi/separate.svg" width="40" alt=""> | Tickets are for different trips or shows | Each gets its own event, edited one at a time. |
 
 ## Supported tickets
 
